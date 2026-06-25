@@ -217,6 +217,7 @@ python main.py --train --map   # Train then immediately generate maps
 
 **Shivanshu Kesharwani**  
 **Mahi Raj**
+
 ISRO Urban Heat Mitigation Research Project  
 GitHub: [@shivanshukesharwani](https://github.com/shivanshukesharwani)
 
