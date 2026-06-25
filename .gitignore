@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Model files
+outputs/models/
+*.pkl
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
