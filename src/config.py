@@ -26,12 +26,17 @@ LOG_DIR: Path = PROJECT_ROOT / "logs"
 
 # ── Derived file paths ────────────────────────────────────────────────────────
 MODEL_FILE: Path = MODEL_DIR / "random_forest_model.pkl"
+BEST_MODEL_FILE: Path = MODEL_DIR / "best_model.pkl"
 HEAT_MAP_FILE: Path = MAP_DIR / "lucknow_heat_map.html"
 COOLING_MAP_FILE: Path = MAP_DIR / "lucknow_cooling_map.html"
 EVAL_REPORT_FILE: Path = REPORT_DIR / "evaluation_report.json"
 PREDICTIONS_FILE: Path = REPORT_DIR / "predictions.csv"
 FEATURE_IMPORTANCE_FILE: Path = REPORT_DIR / "feature_importance.csv"
 ENGINEERED_DATASET_FILE: Path = REPORT_DIR / "engineered_dataset.csv"
+MODEL_COMPARISON_FILE: Path = REPORT_DIR / "model_comparison.csv"
+RF_IMPORTANCE_FILE: Path = REPORT_DIR / "random_forest_importance.csv"
+ET_IMPORTANCE_FILE: Path = REPORT_DIR / "extra_trees_importance.csv"
+XGB_IMPORTANCE_FILE: Path = REPORT_DIR / "xgboost_importance.csv"
 LOG_FILE: Path = LOG_DIR / "pipeline.log"
 
 # ── Model hyper-parameters ────────────────────────────────────────────────────
@@ -40,7 +45,7 @@ RF_RANDOM_STATE: int = 42
 TRAIN_TEST_SPLIT: float = 0.2
 
 # ── Feature Engineering ───────────────────────────────────────────────────────
-BUILDING_BUFFER_METERS: int = 100      # buffer radius for spatial join
+BUILDING_BUFFER_METERS: int = 500      # buffer radius for spatial join
 HEAT_LEVEL_BINS: int = 3              # Low / Medium / High
 COOLING_NDVI_COEFFICIENT: float = 5.0  # from notebook 07
 

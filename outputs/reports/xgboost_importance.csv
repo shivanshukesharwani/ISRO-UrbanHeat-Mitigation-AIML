@@ -1,0 +1,9 @@
+feature,importance
+NDVI,0.6880015
+mean_building_area,0.07178818
+nearest_building_distance,0.067475766
+max_building_area,0.0493231
+building_area_ratio,0.042569216
+total_building_area,0.0418086
+building_count,0.022219533
+building_density,0.016814074

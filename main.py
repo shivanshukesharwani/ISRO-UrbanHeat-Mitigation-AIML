@@ -5,10 +5,11 @@ Single entry-point for the ISRO Urban Heat Mitigation pipeline.
 
 Usage
 -----
-    python main.py --train      # Load data → engineer features → train & evaluate model
-    python main.py --predict    # Load saved model → batch predict → export CSV + GeoJSON
-    python main.py --map        # Generate interactive heat + cooling maps
-    python main.py --all        # Run the complete pipeline end-to-end
+    python main.py --train        # Load data → engineer features → train & evaluate model
+    python main.py --predict      # Load saved model → batch predict → export CSV + GeoJSON
+    python main.py --map          # Generate interactive heat + cooling maps
+    python main.py --all          # Run the complete pipeline end-to-end
+    python main.py --experiment   # Run multi-scale buffer radius optimisation
 
 Each flag can be combined:
     python main.py --train --map
@@ -30,12 +31,14 @@ if str(_ROOT) not in sys.path:
 # ── Internal modules ───────────────────────────────────────────────────────────
 from src.utils import setup_logging, ensure_dirs, save_csv, save_json, timer
 from src.config import (
+    BEST_MODEL_FILE,
     ENGINEERED_DATASET_FILE,
     EVAL_REPORT_FILE,
     FEATURE_IMPORTANCE_FILE,
     FEATURE_COLUMNS,
     HEAT_MAP_FILE,
     COOLING_MAP_FILE,
+    MODEL_COMPARISON_FILE,
     MODEL_FILE,
     PREDICTIONS_FILE,
     TARGET_COLUMN,
@@ -244,16 +247,25 @@ def run_all() -> None:
     logger.info("  ISRO Urban Heat Mitigation – FULL PIPELINE")
     logger.info("=" * 60)
 
-    # ── Phase 1: Training ──────────────────────────────────────────────────────
+    # ── Phase 1: Training ───────────────────────────────────────────────
     train_result = run_train(args=argparse.Namespace())
 
-    # ── Phase 2: Prediction ────────────────────────────────────────────────────
+    # ── Phase 1.5: Model Benchmarking ─────────────────────────────────
+    updated_report = run_benchmark_pipeline(
+        heat_gdf=train_result["heat_gdf"],
+        train_eval_report=train_result["eval_report"],
+    )
+    train_result["eval_report"] = updated_report
+
+    # ── Phase 2: Prediction (use best model from benchmark) ──────────────
+    from src.train_model import load_model as _load_model
+    best_model = _load_model(BEST_MODEL_FILE)
     pred_result = run_predict(
-        model=train_result["model"],
+        model=best_model,
         heat_gdf=train_result["heat_gdf"],
     )
 
-    # ── Phase 3: Maps ──────────────────────────────────────────────────────────
+    # ── Phase 3: Maps ──────────────────────────────────────────────
     run_map(
         heat_gdf=train_result["heat_gdf"],
         result_gdf=pred_result["result_gdf"],
@@ -261,7 +273,7 @@ def run_all() -> None:
 
     elapsed = time.perf_counter() - start
 
-    # ── Final summary ──────────────────────────────────────────────────────────
+    # ── Final summary ─────────────────────────────────────────────
     report = train_result["eval_report"]
     metrics = report.get("metrics", {})
 
@@ -280,7 +292,150 @@ def run_all() -> None:
     logger.info("    Cooling  → %s", COOLING_MAP_FILE)
     logger.info("    Report   → %s", EVAL_REPORT_FILE)
     logger.info("    Predictions → %s", PREDICTIONS_FILE)
+    logger.info("    Best model  → %s", BEST_MODEL_FILE)
+    logger.info("    Comparison  → %s", MODEL_COMPARISON_FILE)
     logger.info("=" * 60)
+
+def run_benchmark_pipeline(
+    heat_gdf: "gpd.GeoDataFrame",  # noqa: F821
+    train_eval_report: dict,
+) -> dict:
+    """
+    Run the model benchmarking pipeline.
+
+    Trains and evaluates 4 regressors (RF tuned, ExtraTrees, GBT, XGBoost tuned)
+    on the same feature data, selects the best, saves ``best_model.pkl``,
+    updates the evaluation report, and saves comparison artefacts.
+
+    Args:
+        heat_gdf:         Engineered GeoDataFrame from ``run_train``.
+        train_eval_report: Evaluation report dict from ``run_train``.
+
+    Returns:
+        Updated evaluation report dict with benchmark results added.
+    """
+    from src.model_benchmark import (
+        run_benchmark,
+        save_benchmark_outputs,
+        save_best_model,
+        update_eval_report_with_benchmark,
+    )
+    from src.evaluation import save_evaluation_report
+
+    logger.info("=" * 60)
+    logger.info("  ISRO Urban Heat Mitigation – MODEL BENCHMARKING")
+    logger.info("=" * 60)
+
+    with timer("Model benchmark (4 models)", logger):
+        results_df, best_model, results_list = run_benchmark(heat_gdf)
+
+    # Save comparison CSV + per-model importance CSVs
+    save_benchmark_outputs(results_df, results_list)
+
+    # Save best model
+    save_best_model(best_model, BEST_MODEL_FILE)
+
+    # Update evaluation report
+    best_name = results_df.iloc[0]["model"]
+    updated_report = update_eval_report_with_benchmark(
+        train_eval_report, results_df, best_name
+    )
+    save_evaluation_report(updated_report, EVAL_REPORT_FILE, FEATURE_IMPORTANCE_FILE)
+
+    logger.info("")
+    logger.info("=" * 60)
+    logger.info("  ✅ Benchmark complete")
+    logger.info("=" * 60)
+    logger.info("  Winner: %s", best_name)
+    logger.info("  Best R²: %.4f", float(results_df.iloc[0]["r2"]))
+    logger.info("  Comparison CSV → %s", MODEL_COMPARISON_FILE)
+    logger.info("  Best model pkl → %s", BEST_MODEL_FILE)
+    logger.info("=" * 60)
+
+    return updated_report
+
+
+def run_experiment() -> None:
+    """
+    Run the multi-scale buffer radius optimisation experiment.
+
+
+    Evaluates buffer radii [50, 100, 250, 500] m, trains the same
+    RandomForest model for each, saves a comparison CSV + Markdown report,
+    auto-updates ``config.py`` with the best radius, then re-runs the
+    complete training pipeline with the winning radius.
+    """
+    from src.data_loader import load_dataset, load_building_data
+    from src.buffer_experiment import (
+        run_buffer_experiment,
+        save_experiment_results,
+        auto_update_config,
+        DEFAULT_RADII,
+        BUFFER_CSV_FILE,
+        BUFFER_MD_FILE,
+    )
+    import importlib
+    import src.config as _cfg
+
+    logger.info("=" * 60)
+    logger.info("  BUFFER RADIUS EXPERIMENT")
+    logger.info("=" * 60)
+
+    # Load shared data
+    logger.info("Loading dataset and building data …")
+    df = load_dataset()
+    buildings_gdf = load_building_data()
+
+    current_radius = _cfg.BUILDING_BUFFER_METERS
+
+    # Run experiment
+    results_df = run_buffer_experiment(df, buildings_gdf, radii=DEFAULT_RADII)
+
+    # Save comparison CSV + MD report
+    save_experiment_results(results_df, current_radius=current_radius)
+
+    # Determine best radius
+    best_radius = int(results_df.iloc[0]["radius_m"])
+    best_r2 = float(results_df.iloc[0]["r2"])
+    old_r2 = float(
+        results_df[results_df["radius_m"] == current_radius]["r2"].values[0]
+        if len(results_df[results_df["radius_m"] == current_radius]) > 0
+        else 0
+    )
+
+    logger.info("")
+    logger.info("Best radius: %d m  (R²=%.4f vs previous R²=%.4f at %d m)",
+                best_radius, best_r2, old_r2, current_radius)
+
+    # Auto-update config.py
+    if best_radius != current_radius:
+        auto_update_config(best_radius)
+        logger.info("config.py updated → BUILDING_BUFFER_METERS = %d m", best_radius)
+    else:
+        logger.info("Current radius (%d m) is already optimal — config.py unchanged.",
+                    current_radius)
+
+    logger.info("")
+    logger.info("Outputs:")
+    logger.info("  Comparison CSV → %s", BUFFER_CSV_FILE)
+    logger.info("  Markdown report → %s", BUFFER_MD_FILE)
+    logger.info("")
+    logger.info("✅ Buffer experiment complete.  Running full pipeline with best radius (%d m) …",
+                best_radius)
+    logger.info("")
+
+    # Re-run full pipeline in a fresh subprocess so the updated config.py
+    # (with the new BUILDING_BUFFER_METERS) is loaded fresh — avoids module cache.
+    import subprocess
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "--all"],
+        cwd=str(Path(__file__).resolve().parent),
+        check=False,
+    )
+    if result.returncode != 0:
+        logger.error("Final --all run exited with code %d", result.returncode)
+    else:
+        logger.info("✅ Final --all pipeline with %d m buffer completed successfully.", best_radius)
 
 
 # ── CLI ────────────────────────────────────────────────────────────────────────
@@ -324,6 +479,23 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run the complete pipeline: --train + --predict + --map.",
     )
+    parser.add_argument(
+        "--experiment",
+        action="store_true",
+        help=(
+            "Run multi-scale buffer radius optimisation (50, 100, 250, 500 m), "
+            "save comparison report, update config.py with best radius, "
+            "then run --all with the winning radius."
+        ),
+    )
+    parser.add_argument(
+        "--benchmark",
+        action="store_true",
+        help=(
+            "Run model benchmarking only (RF, ExtraTrees, GBT, XGBoost). "
+            "Requires --train to have been run first (or run --all which includes benchmarking)."
+        ),
+    )
     return parser
 
 
@@ -334,9 +506,29 @@ def main() -> None:
     args = parser.parse_args()
 
     # Default to --all if no flag given
-    if not any([args.train, args.predict, args.map, args.all]):
+    if not any([args.train, args.predict, args.map, args.all,
+                args.experiment, args.benchmark]):
         logger.info("No flag specified – running full pipeline (--all).")
         args.all = True
+
+    if args.experiment:
+        run_experiment()
+        return
+
+    if args.benchmark:
+        # Standalone benchmark: needs pre-engineered data
+        from src.data_loader import load_dataset, load_building_data
+        from src.feature_engineering import engineer_all_features
+        df = load_dataset()
+        bldgs = load_building_data()
+        heat_gdf = engineer_all_features(df, bldgs)
+        # Load existing RF report if available
+        import json
+        report = {}
+        if EVAL_REPORT_FILE.exists():
+            report = json.loads(EVAL_REPORT_FILE.read_text(encoding="utf-8"))
+        run_benchmark_pipeline(heat_gdf, report)
+        return
 
     if args.all:
         run_all()

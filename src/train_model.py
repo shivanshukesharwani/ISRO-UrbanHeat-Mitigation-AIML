@@ -25,7 +25,11 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import (
+    ExtraTreesRegressor,
+    GradientBoostingRegressor,
+    RandomForestRegressor,
+)
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 
@@ -52,6 +56,7 @@ logger = logging.getLogger("isro_pipeline")
 # Registry of supported model types – extend here for future models
 _MODEL_REGISTRY: dict[str, type] = {
     "random_forest": RandomForestRegressor,
+    "extra_trees": ExtraTreesRegressor,
     "gradient_boosting": GradientBoostingRegressor,
 }
 

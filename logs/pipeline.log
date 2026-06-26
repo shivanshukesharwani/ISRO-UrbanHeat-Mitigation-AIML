@@ -446,3 +446,755 @@
 2026-06-25 17:55:59 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
 2026-06-25 17:55:59 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
 2026-06-25 17:55:59 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:17 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:17 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:04:17 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 19:04:35 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 19:04:40 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 19:04:40 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 19:04:40 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 19:04:40 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=100 m) …
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Building features added  |  712 / 10000 points have buildings in 100-m buffer
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 115]  mean 0.32
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0037]  mean 0.0000
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 108263.3] m²  mean 353.2
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 3.4461]  mean 0.0112
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 19:04:41 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:04:47 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:04:47 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.2799  |  MAE=1.0752 °C  |  RMSE=1.3961 °C  |  n=2000
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6571
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.3182
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0073
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0060
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0040
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0038
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0018
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0018
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 19:04:48 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 19:04:50 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [27.60 – 37.98] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 19:04:50 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 19:04:52 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8950 °C
+2026-06-26 19:04:52 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 19:04:52 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 19:04:55 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 19:04:55 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 19:04:56 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:56 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 19:04:56 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:04:56 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 19:04:58 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 19:05:10 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:05:10 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 19:05:10 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   R²   = 0.2799
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0752 °C
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3961 °C
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   Total runtime: 54.2 s
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 19:05:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:10:44 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:10:44 [[92m[INFO][0m] isro_pipeline –   BUFFER RADIUS EXPERIMENT
+2026-06-26 19:10:44 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:10:44 [[92m[INFO][0m] isro_pipeline – Loading dataset and building data …
+2026-06-26 19:10:44 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – ============================================================
+  BUFFER RADIUS EXPERIMENT – radii: [50, 100, 250, 500] m
+============================================================
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Pre-computing heat GeoDataFrame (shared across all radii) …
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Pre-computing nearest_building_distance (shared across all radii) …
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Radius = 50 m …
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Building features added  |  353 / 10000 points have buildings in 50-m buffer
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 26]  mean 0.10
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0033]  mean 0.0000
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 84138.4] m²  mean 161.4
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 10.7128]  mean 0.0205
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline –   Coverage: 353 / 10000 points (3.5 %)  mean_count=0.10  mean_area=161.4 m²
+2026-06-26 19:10:46 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.2739  |  MAE=1.0807 °C  |  RMSE=1.4019 °C  |  n=2000
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6626
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.3249
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0035
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0027
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0024
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0024
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0008
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0007
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   R²=0.2739  MAE=1.0807 °C  RMSE=1.4019 °C  (5.3 s)
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Radius = 100 m …
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Building features added  |  712 / 10000 points have buildings in 100-m buffer
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 115]  mean 0.32
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0037]  mean 0.0000
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 108263.3] m²  mean 353.2
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 3.4461]  mean 0.0112
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline –   Coverage: 712 / 10000 points (7.1 %)  mean_count=0.32  mean_area=353.1 m²
+2026-06-26 19:10:51 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.2799  |  MAE=1.0752 °C  |  RMSE=1.3961 °C  |  n=2000
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6571
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.3182
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0073
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0060
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0040
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0038
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0018
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0018
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   R²=0.2799  MAE=1.0752 °C  RMSE=1.3961 °C  (6.0 s)
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Radius = 250 m …
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Building features added  |  1612 / 10000 points have buildings in 250-m buffer
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 234]  mean 1.67
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0012]  mean 0.0000
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 139854.1] m²  mean 1427.3
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.7123]  mean 0.0073
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline –   Coverage: 1612 / 10000 points (16.1 %)  mean_count=1.67  mean_area=1427.3 m²
+2026-06-26 19:10:57 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:11:03 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:11:03 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.2868  |  MAE=1.0689 °C  |  RMSE=1.3894 °C  |  n=2000
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6423
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2991
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0162
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0153
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0083
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0082
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0054
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0052
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   R²=0.2868  MAE=1.0689 °C  RMSE=1.3894 °C  (6.5 s)
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – Radius = 500 m …
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – Building features added  |  2714 / 10000 points have buildings in 500-m buffer
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 561]  mean 6.11
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0007]  mean 0.0000
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 350793.2] m²  mean 4868.3
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.4466]  mean 0.0062
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline –   Coverage: 2714 / 10000 points (27.1 %)  mean_count=6.11  mean_area=4868.3 m²
+2026-06-26 19:11:04 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.3012  |  MAE=1.0578 °C  |  RMSE=1.3753 °C  |  n=2000
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6262
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2805
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0257
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0233
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0133
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0133
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0089
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0087
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   R²=0.3012  MAE=1.0578 °C  RMSE=1.3753 °C  (7.5 s)
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – EXPERIMENT COMPLETE – Results (sorted by R²):
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –    500 m | R²=0.3012 | MAE=1.0578 | RMSE=1.3753 | coverage=27.1%
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –    250 m | R²=0.2868 | MAE=1.0689 | RMSE=1.3894 | coverage=16.1%
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –    100 m | R²=0.2799 | MAE=1.0752 | RMSE=1.3961 | coverage=7.1%
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –     50 m | R²=0.2739 | MAE=1.0807 | RMSE=1.4019 | coverage=3.5%
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Saved CSV → buffer_radius_comparison.csv  (4 rows)
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Buffer radius report saved → C:\Users\shivu\Desktop\ISRO\outputs\reports\buffer_radius_report.md
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Best radius: 500 m  (R²=0.3012 vs previous R²=0.2799 at 100 m)
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – config.py updated: BUILDING_BUFFER_METERS = 500 m  ← C:\Users\shivu\Desktop\ISRO\src\config.py
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – config.py updated → BUILDING_BUFFER_METERS = 500 m
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Outputs:
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Comparison CSV → C:\Users\shivu\Desktop\ISRO\outputs\reports\buffer_radius_comparison.csv
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   Markdown report → C:\Users\shivu\Desktop\ISRO\outputs\reports\buffer_radius_report.md
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ✅ Buffer experiment complete.  Running full pipeline with best radius (500 m) …
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 19:11:11 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=100 m) …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Building features added  |  712 / 10000 points have buildings in 100-m buffer
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 115]  mean 0.32
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0037]  mean 0.0000
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 108263.3] m²  mean 353.2
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 3.4461]  mean 0.0112
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 19:11:13 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:11:19 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:11:19 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 19:11:19 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.2799  |  MAE=1.0752 °C  |  RMSE=1.3961 °C  |  n=2000
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6571
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.3182
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0073
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0060
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0040
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0038
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0018
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0018
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [27.60 – 37.98] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 19:11:20 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 19:11:22 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8950 °C
+2026-06-26 19:11:22 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 19:11:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:23 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 19:11:24 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 19:11:37 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:11:37 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 19:11:37 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   R²   = 0.2799
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0752 °C
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3961 °C
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   Total runtime: 26.5 s
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 19:11:38 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:14:47 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:14:47 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:14:47 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 19:14:49 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 19:14:51 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 19:14:51 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 19:14:51 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 19:14:51 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=500 m) …
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Building features added  |  2714 / 10000 points have buildings in 500-m buffer
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 561]  mean 6.11
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0007]  mean 0.0000
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 350793.2] m²  mean 4868.3
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.4466]  mean 0.0062
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 19:14:52 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:15:01 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:15:01 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 19:15:01 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.3012  |  MAE=1.0578 °C  |  RMSE=1.3753 °C  |  n=2000
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6262
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2805
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0257
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0233
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0133
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0133
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0089
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0087
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [27.61 – 37.87] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 19:15:02 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 19:15:03 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8976 °C
+2026-06-26 19:15:03 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 19:15:03 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 19:15:04 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 19:15:04 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 19:15:05 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:05 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 19:15:05 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:05 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 19:15:06 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 19:15:20 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:15:20 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 19:15:20 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   R²   = 0.3012
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0578 °C
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3753 °C
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   Total runtime: 33.2 s
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 19:15:21 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:21:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:21:13 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:21:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:22:10 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:22:10 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:22:10 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:24:56 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:24:56 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 19:24:56 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 19:24:58 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=500 m) …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Building features added  |  2714 / 10000 points have buildings in 500-m buffer
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 561]  mean 6.11
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0007]  mean 0.0000
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 350793.2] m²  mean 4868.3
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.4466]  mean 0.0062
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 19:25:00 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 19:25:01 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 19:25:01 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 19:25:01 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.3012  |  MAE=1.0578 °C  |  RMSE=1.3753 °C  |  n=2000
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6262
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2805
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0257
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0233
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0133
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0133
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0089
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0087
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 19:25:08 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 19:25:09 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [27.61 – 37.87] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 19:25:09 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 19:25:10 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8976 °C
+2026-06-26 19:25:10 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 19:25:10 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 19:25:10 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 19:25:10 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 19:25:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:11 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 19:25:11 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:11 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 19:25:12 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 19:25:22 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:25:22 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 19:25:22 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   R²   = 0.3012
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0578 °C
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3753 °C
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   Total runtime: 26.6 s
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 19:25:23 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:33 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:33 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 20:04:33 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 20:04:35 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=500 m) …
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline – Building features added  |  2714 / 10000 points have buildings in 500-m buffer
+2026-06-26 20:04:36 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 561]  mean 6.11
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0007]  mean 0.0000
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 350793.2] m²  mean 4868.3
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.4466]  mean 0.0062
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 20:04:37 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.3012  |  MAE=1.0578 °C  |  RMSE=1.3753 °C  |  n=2000
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6262
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2805
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0257
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0233
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0133
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0133
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0089
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0087
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 20:04:43 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MODEL BENCHMARKING
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – Benchmark split: 8000 train / 2000 test | 8 features
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:04:44 [[92m[INFO][0m] isro_pipeline – Benchmarking: RandomForest …
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –   RandomForest | R²=0.3758 | MAE=0.9988 °C | RMSE=1.2999 °C | train=18.5 s | predict=0.090 s
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –   Best params: {'n_estimators': 200, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'max_depth': 10}
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.7488
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.1210
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0311
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –     total_building_area            0.0257
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0253
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:05:02 [[92m[INFO][0m] isro_pipeline – Benchmarking: ExtraTrees …
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –   ExtraTrees | R²=0.3135 | MAE=1.0495 °C | RMSE=1.3632 °C | train=0.5 s | predict=0.141 s
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.5927
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.2750
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0269
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0241
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0239
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:05:03 [[92m[INFO][0m] isro_pipeline – Benchmarking: GradientBoosting …
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –   GradientBoosting | R²=0.3450 | MAE=1.0180 °C | RMSE=1.3315 °C | train=4.2 s | predict=0.012 s
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.6789
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.2083
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0399
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0291
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline –     total_building_area            0.0162
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:05:07 [[92m[INFO][0m] isro_pipeline – Benchmarking: XGBoost …
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   XGBoost | R²=0.3744 | MAE=0.9962 °C | RMSE=1.3013 °C | train=5.7 s | predict=0.006 s
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   Best params: {'subsample': 1.0, 'reg_lambda': 1.5, 'reg_alpha': 0.1, 'n_estimators': 200, 'max_depth': 3, 'learning_rate': 0.05, 'colsample_bytree': 0.8}
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.6880
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0718
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.0675
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0493
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0426
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ==================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – BENCHMARK WINNER: RandomForest  R²=0.3758  MAE=0.9988  RMSE=1.2999
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ==================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → model_comparison.csv  (4 rows)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → random_forest_importance.csv  (8 rows)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → xgboost_importance.csv  (8 rows)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → extra_trees_importance.csv  (8 rows)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Best model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl  (RandomForestRegressor)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Evaluation report updated: best_model=RandomForest  best_r2=0.3758
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   ✅ Benchmark complete
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   Winner: RandomForest
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   Best R²: 0.3758
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   Comparison CSV → C:\Users\shivu\Desktop\ISRO\outputs\reports\model_comparison.csv
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   Best model pkl → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Model loaded ← C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl  (RandomForestRegressor)
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [28.63 – 37.38] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 20:05:13 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 20:05:14 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8911 °C
+2026-06-26 20:05:14 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 20:05:14 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 20:05:14 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 20:05:14 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 20:05:15 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:15 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 20:05:15 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:15 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 20:05:16 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 20:05:26 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 20:05:26 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 20:05:26 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   R²   = 0.3012
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0578 °C
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3753 °C
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   Total runtime: 54.2 s
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Best model  → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline –     Comparison  → C:\Users\shivu\Desktop\ISRO\outputs\reports\model_comparison.csv
+2026-06-26 20:05:27 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:41 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:41 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – FULL PIPELINE
+2026-06-26 20:13:41 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – TRAINING PIPELINE
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – [1/7] Loading dataset …
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – Dataset loaded: 10000 rows × 6 cols  |  lat [26.6683 – 27.0261]  lon [80.7468 – 81.1466]
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – [2/7] Validating dataset …
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – Dataset validation passed: 10000 rows  |  NDVI [-0.029 – 0.377]  |  Temperature [25.79 – 40.08] °C
+2026-06-26 20:13:43 [[92m[INFO][0m] isro_pipeline – [3/7] Loading building GeoJSON …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Building data loaded: 9448 footprints  |  CRS → EPSG:32644  |  area range 1.8 – 84138.4 m²
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – [4/7] Engineering features …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Step 1/5 – Creating heat GeoDataFrame …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Step 2/5 – Computing building features (single spatial join, buffer=500 m) …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Building features added  |  2714 / 10000 points have buildings in 500-m buffer
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline –   building_count       range [0 – 561]  mean 6.11
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline –   building_density     range [0.0000 – 0.0007]  mean 0.0000
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline –   total_building_area  range [0.0 – 350793.2] m²  mean 4868.3
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline –   building_area_ratio  range [0.0000 – 0.4466]  mean 0.0062
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Step 3/5 – Computing nearest building distance …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – nearest_building_distance added  |  range [2.2 – 7643.1] m  mean 1658.6 m
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Step 4/5 – Classifying heat levels …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – heat_level distribution: {'Medium': 8562, 'Low': 1049, 'High': 389}
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Step 5/5 – Applying cooling scenario …
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Cooling scenario applied  |  avg reduction 0.99 °C  |  max reduction 1.89 °C
+2026-06-26 20:13:45 [[92m[INFO][0m] isro_pipeline – Feature engineering complete  |  10000 rows × 16 cols  |  new features: ['building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio', 'heat_level', 'cooling_temp']
+2026-06-26 20:13:46 [[92m[INFO][0m] isro_pipeline – Saved CSV → engineered_dataset.csv  (10000 rows)
+2026-06-26 20:13:46 [[92m[INFO][0m] isro_pipeline – [5/7] Training RandomForest model …
+2026-06-26 20:13:46 [[92m[INFO][0m] isro_pipeline – Training RandomForestRegressor on 8000 samples  |  8 features: ['NDVI', 'building_count', 'building_density', 'total_building_area', 'mean_building_area', 'max_building_area', 'nearest_building_distance', 'building_area_ratio']  |  target: Temperature
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – Training complete  |  train size=8000  test size=2000
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – [6/7] Evaluating model …
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – Metrics  |  R²=0.3012  |  MAE=1.0578 °C  |  RMSE=1.3753 °C  |  n=2000
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: NDVI                  Importance: 0.6262
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: nearest_building_distance  Importance: 0.2805
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: max_building_area     Importance: 0.0257
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: mean_building_area    Importance: 0.0233
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: building_area_ratio   Importance: 0.0133
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: total_building_area   Importance: 0.0133
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: building_count        Importance: 0.0089
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline –   Feature: building_density      Importance: 0.0087
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 20:13:52 [[92m[INFO][0m] isro_pipeline – [7/7] Saving model …
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – Model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – ✅ Training pipeline complete.
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MODEL BENCHMARKING
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – Benchmark split: 8000 train / 2000 test | 8 features
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:13:53 [[92m[INFO][0m] isro_pipeline – Benchmarking: RandomForest …
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –   RandomForest | R²=0.3758 | MAE=0.9988 °C | RMSE=1.2999 °C | train=19.1 s | predict=0.076 s
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –   Best params: {'n_estimators': 200, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'max_depth': 10}
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.7488
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.1210
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0311
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –     total_building_area            0.0257
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0253
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:14:12 [[92m[INFO][0m] isro_pipeline – Benchmarking: ExtraTrees …
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –   ExtraTrees | R²=0.3135 | MAE=1.0495 °C | RMSE=1.3632 °C | train=0.5 s | predict=0.131 s
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.5927
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.2750
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0269
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0241
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0239
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:14:13 [[92m[INFO][0m] isro_pipeline – Benchmarking: GradientBoosting …
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –   GradientBoosting | R²=0.3450 | MAE=1.0180 °C | RMSE=1.3315 °C | train=4.2 s | predict=0.010 s
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.6789
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.2083
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0399
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0291
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline –     total_building_area            0.0162
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline – --------------------------------------------------
+2026-06-26 20:14:17 [[92m[INFO][0m] isro_pipeline – Benchmarking: XGBoost …
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   XGBoost | R²=0.3744 | MAE=0.9962 °C | RMSE=1.3013 °C | train=5.1 s | predict=0.005 s
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   Best params: {'subsample': 1.0, 'reg_lambda': 1.5, 'reg_alpha': 0.1, 'n_estimators': 200, 'max_depth': 3, 'learning_rate': 0.05, 'colsample_bytree': 0.8}
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –     NDVI                           0.6880
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –     mean_building_area             0.0718
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –     nearest_building_distance      0.0675
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –     max_building_area              0.0493
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –     building_area_ratio            0.0426
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ==================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – BENCHMARK WINNER: RandomForest  R²=0.3758  MAE=0.9988  RMSE=1.2999
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ==================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → model_comparison.csv  (4 rows)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → random_forest_importance.csv  (8 rows)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → xgboost_importance.csv  (8 rows)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → extra_trees_importance.csv  (8 rows)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Best model saved → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl  (RandomForestRegressor)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Evaluation report updated: best_model=RandomForest  best_r2=0.3758
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved JSON → evaluation_report.json
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Saved CSV → feature_importance.csv  (8 rows)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   ✅ Benchmark complete
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   Winner: RandomForest
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   Best R²: 0.3758
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   Comparison CSV → C:\Users\shivu\Desktop\ISRO\outputs\reports\model_comparison.csv
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   Best model pkl → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Model loaded ← C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl  (RandomForestRegressor)
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – PREDICTION PIPELINE
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – [1/3] Using in-memory model …
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – [2/3] Running batch prediction …
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Batch prediction complete  |  10000 rows  |  pred range [28.63 – 37.38] °C  |  actual range [25.79 – 40.08] °C
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – [2/3] Computing model-based cooling scenario …
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – Model-based cooling scenario  |  NDVI +0.10  |  avg cooling 1.8911 °C
+2026-06-26 20:14:22 [[92m[INFO][0m] isro_pipeline – [3/3] Exporting predictions …
+2026-06-26 20:14:23 [[92m[INFO][0m] isro_pipeline – Saved CSV → predictions.csv  (10000 rows)
+2026-06-26 20:14:23 [[92m[INFO][0m] isro_pipeline – Saved GeoJSON → predictions.geojson  (10000 features)
+2026-06-26 20:14:23 [[92m[INFO][0m] isro_pipeline – ✅ Prediction pipeline complete.
+2026-06-26 20:14:24 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:24 [[92m[INFO][0m] isro_pipeline –   ISRO Urban Heat Mitigation – MAP GENERATION
+2026-06-26 20:14:24 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:24 [[92m[INFO][0m] isro_pipeline – [1/2] Generating heat map …
+2026-06-26 20:14:25 [[92m[INFO][0m] isro_pipeline – Heat map generated  |  999 hotspots (T > 34.65 °C)  |  10000 total points
+2026-06-26 20:14:34 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 20:14:34 [[92m[INFO][0m] isro_pipeline – [2/2] Generating cooling scenario map …
+2026-06-26 20:14:34 [[92m[INFO][0m] isro_pipeline – Cooling scenario map generated.
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – Map saved → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – ✅ Map generation complete.
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   ✅ Project Completed Successfully
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – ============================================================
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   R²   = 0.3012
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   MAE  = 1.0578 °C
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   RMSE = 1.3753 °C
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   Total runtime: 53.8 s
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – 
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –   Outputs written to:
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Model   → C:\Users\shivu\Desktop\ISRO\outputs\models\random_forest_model.pkl
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Heat map → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_heat_map.html
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Cooling  → C:\Users\shivu\Desktop\ISRO\outputs\maps\lucknow_cooling_map.html
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Report   → C:\Users\shivu\Desktop\ISRO\outputs\reports\evaluation_report.json
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Predictions → C:\Users\shivu\Desktop\ISRO\outputs\reports\predictions.csv
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Best model  → C:\Users\shivu\Desktop\ISRO\outputs\models\best_model.pkl
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline –     Comparison  → C:\Users\shivu\Desktop\ISRO\outputs\reports\model_comparison.csv
+2026-06-26 20:14:35 [[92m[INFO][0m] isro_pipeline – ============================================================

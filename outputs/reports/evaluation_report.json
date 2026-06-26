@@ -1,9 +1,9 @@
 {
     "model_type": "RandomForestRegressor",
     "metrics": {
-        "r2": 0.27995,
-        "mae": 1.075194,
-        "rmse": 1.396068,
+        "r2": 0.301222,
+        "mae": 1.057785,
+        "rmse": 1.375292,
         "n_test_samples": 2000
     },
     "dataset_summary": {
@@ -24,9 +24,9 @@
         },
         "building_count": {
             "min": 0.0,
-            "max": 115.0,
-            "mean": 0.3228,
-            "std": 2.5579,
+            "max": 561.0,
+            "mean": 6.1142,
+            "std": 23.7849,
             "median": 0.0
         },
         "heat_level_distribution": {
@@ -43,35 +43,75 @@
     "feature_importance": [
         {
             "feature": "NDVI",
-            "importance": 0.6570746144629376
+            "importance": 0.6262243736563178
         },
         {
             "feature": "nearest_building_distance",
-            "importance": 0.31823701721101316
-        },
-        {
-            "feature": "mean_building_area",
-            "importance": 0.007289350774132346
+            "importance": 0.28048786329596426
         },
         {
             "feature": "max_building_area",
-            "importance": 0.006024826577781193
+            "importance": 0.025670709474092755
         },
         {
-            "feature": "total_building_area",
-            "importance": 0.003986166444604526
+            "feature": "mean_building_area",
+            "importance": 0.02334008750505245
         },
         {
             "feature": "building_area_ratio",
-            "importance": 0.003810978388447408
+            "importance": 0.013344476162866959
+        },
+        {
+            "feature": "total_building_area",
+            "importance": 0.013297562217126467
         },
         {
             "feature": "building_count",
-            "importance": 0.0018044287014913223
+            "importance": 0.008947588572414381
         },
         {
             "feature": "building_density",
-            "importance": 0.0017726174395925173
+            "importance": 0.00868733911616502
+        }
+    ],
+    "best_model": "RandomForest",
+    "best_r2": 0.375779,
+    "comparison_results": [
+        {
+            "model": "RandomForest",
+            "r2": 0.375779,
+            "mae": 0.998802,
+            "rmse": 1.299854,
+            "train_time_s": 19.05,
+            "predict_time_s": 0.0761,
+            "tuned": true
+        },
+        {
+            "model": "XGBoost",
+            "r2": 0.374356,
+            "mae": 0.996228,
+            "rmse": 1.301334,
+            "train_time_s": 5.09,
+            "predict_time_s": 0.0048,
+            "tuned": true
+        },
+        {
+            "model": "GradientBoosting",
+            "r2": 0.344979,
+            "mae": 1.01798,
+            "rmse": 1.331536,
+            "train_time_s": 4.16,
+            "predict_time_s": 0.0095,
+            "tuned": false
+        },
+        {
+            "model": "ExtraTrees",
+            "r2": 0.313495,
+            "mae": 1.049474,
+            "rmse": 1.363161,
+            "train_time_s": 0.5,
+            "predict_time_s": 0.131,
+            "tuned": false
         }
     ]
 }
