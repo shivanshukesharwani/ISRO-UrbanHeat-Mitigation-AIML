@@ -131,7 +131,6 @@ const importanceData = {{ chart_data | tojson }};
 
 const ctx = document.getElementById('importanceChart').getContext('2d');
 new Chart(ctx, {
-    type: 'pointer',
     type: 'bar',
     data: {
         labels: importanceData.features,

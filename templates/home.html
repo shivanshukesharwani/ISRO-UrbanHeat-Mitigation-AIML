@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block title %}ISRO Urban Heat Island Mitigation Dashboard{% endblock %}
+{% block title %}ISRO Urban Heat Island Mitigation — Geospatial AI Platform{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div class="d-flex align-items-center gap-3">
-        <i class="fa-solid fa-earth-asia text-info" style="font-size: 2.5rem; text-shadow: 0 0 15px rgba(0, 194, 255, 0.4);"></i>
+        <i class="fa-solid fa-earth-asia text-info" style="font-size: 2.5rem; filter: drop-shadow(0 0 15px rgba(0,194,255,0.3));"></i>
         <div>
             <h1 class="page-title">ISRO Urban Heat Mitigation</h1>
             <p class="page-subtitle">Geospatial AI Platform for Lucknow Municipal Area Land Surface Temperature Analysis</p>
@@ -14,18 +14,21 @@
 </div>
 
 <!-- Hero Section -->
-<div class="glass-panel p-5 mb-4 text-center position-relative overflow-hidden" style="border-radius: 16px; background: linear-gradient(135deg, rgba(15, 21, 36, 0.9) 0%, rgba(17, 25, 44, 0.5) 100%);">
-    <div class="position-absolute top-0 end-0 opacity-10 p-4" style="font-size: 15rem; transform: translate(20%, -20%); pointer-events: none;">
+<div class="glass-panel hero-section p-5 mb-4 text-center position-relative overflow-hidden">
+    <div class="position-absolute top-0 end-0 p-4" style="font-size: 14rem; transform: translate(15%, -20%); pointer-events: none; opacity: 0.03;">
         <i class="fa-solid fa-user-astronaut"></i>
     </div>
-    
-    <span class="badge bg-info text-dark mb-3 px-3 py-2 font-monospace" style="letter-spacing: 1.5px; font-weight: 700;">🛰️ EARTH OBSERVATION DATA + GIS + ML</span>
-    <h2 class="display-5 fw-bold mb-3" style="color: var(--text-primary);">Lucknow Surface Temperature Analysis</h2>
-    <p class="lead text-secondary mx-auto mb-4" style="max-width: 750px;">
-        A high-fidelity machine learning system leveraging Indian Space Research Organisation (ISRO) styled remote sensing methodologies. Analyzing the correlation between vegetation canopy (NDVI) and building structures to mitigate the Urban Heat Island (UHI) effect.
+
+    <span class="badge bg-info px-3 py-2 mb-3" style="letter-spacing: 1.5px; font-weight: 700; font-size: 0.78rem;">
+        <i class="fa-solid fa-satellite me-1"></i> EARTH OBSERVATION DATA + GIS + ML
+    </span>
+    <h2 class="display-5 fw-bold mb-3" style="color: var(--text-primary); letter-spacing: -0.5px;">Lucknow Surface Temperature Analysis</h2>
+    <p class="lead mx-auto mb-4" style="max-width: 780px; color: var(--text-secondary); font-size: 1.05rem; line-height: 1.7;">
+        A high-fidelity machine learning system leveraging Indian Space Research Organisation (ISRO) remote sensing methodologies.
+        Analyzing the correlation between vegetation canopy (NDVI) and building structures to mitigate the Urban Heat Island (UHI) effect.
     </p>
-    
-    <div class="d-flex justify-content-center gap-3">
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
         <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary-custom px-4 py-3">
             <i class="fa-solid fa-gauge-high me-2"></i>Open Dashboard
         </a>
@@ -37,7 +40,7 @@
 
 <!-- Pipeline Node Flow Chart -->
 <div class="glass-panel p-4 mb-4">
-    <h3 class="card-title-custom"><i class="fa-solid fa-network-wired"></i>System Pipeline Architecture Flow</h3>
+    <h3 class="card-title-custom"><i class="fa-solid fa-network-wired"></i>System Pipeline Architecture</h3>
     <div class="pipeline-flow">
         <div class="pipeline-node">
             <i class="fa-solid fa-cloud-arrow-down"></i>
@@ -68,44 +71,45 @@
 
 <!-- Run Analysis Output Panel -->
 <div id="pipeline-panel" class="glass-panel p-4 mb-4 d-none">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <h4 class="m-0 text-white"><i class="fa-solid fa-terminal me-2 text-warning"></i>Pipeline Execution Console</h4>
-        <span id="pipeline-status" class="badge bg-warning text-dark px-3 py-2">
+        <span id="pipeline-status" class="badge bg-warning px-3 py-2">
             <i class="fa-solid fa-circle-notch fa-spin me-2"></i>Running Predictions...
         </span>
     </div>
-    
-    <div class="progress mb-3" style="background: rgba(255,255,255,0.05); height: 10px;">
+
+    <div class="progress mb-3" style="height: 8px;">
         <div id="pipeline-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 10%;"></div>
     </div>
-    
+
     <div id="pipeline-console" class="logs-console">
         <div class="logs-line text-secondary">[SYSTEM] Initializing telemetry channels...</div>
     </div>
 </div>
 
-<!-- Grid Details -->
+<!-- Details Grid -->
 <div class="row g-4">
     <div class="col-md-6">
         <div class="glass-panel p-4 h-100">
             <h3 class="card-title-custom"><i class="fa-solid fa-circle-question"></i>UHI Mitigation Concept</h3>
-            <p class="text-secondary" style="line-height: 1.6;">
-                The Urban Heat Island (UHI) effect occurs when cities experience higher temperatures than surrounding rural regions. Dense buildings trap thermal radiation, while the lack of vegetation reduces cooling from evapotranspiration. 
+            <p class="text-secondary" style="line-height: 1.7; font-size: 0.93rem;">
+                The Urban Heat Island (UHI) effect occurs when cities experience higher temperatures than surrounding rural regions. Dense buildings trap thermal radiation, while the lack of vegetation reduces cooling from evapotranspiration.
             </p>
-            <p class="text-secondary" style="line-height: 1.6;">
-                By modeling vegetation density (NDVI) and proximity/dimensions of built structures, our machine learning pipeline determines localized temperature offsets, allowing urban planners to simulate target interventions (green roofs, cool roofs, water bodies) and observe predicted temperature changes.
+            <p class="text-secondary" style="line-height: 1.7; font-size: 0.93rem;">
+                By modeling vegetation density (NDVI) and proximity/dimensions of built structures, our ML pipeline determines localized temperature offsets, allowing urban planners to simulate interventions (green roofs, cool roofs, water bodies) and observe predicted temperature changes.
             </p>
         </div>
     </div>
-    
+
     <div class="col-md-6">
         <div class="glass-panel p-4 h-100">
             <h3 class="card-title-custom"><i class="fa-solid fa-satellite"></i>Satellite Parameter Details</h3>
-            <ul class="list-unstyled text-secondary" style="line-height: 2;">
-                <li><i class="fa-solid fa-circle-dot text-info me-2"></i><strong>LST (Land Surface Temperature):</strong> Ground truth derived from thermal bands.</li>
-                <li><i class="fa-solid fa-circle-dot text-info me-2"></i><strong>NDVI (Normalized Difference Vegetation Index):</strong> Density of green vegetation.</li>
-                <li><i class="fa-solid fa-circle-dot text-info me-2"></i><strong>Nearest Building Distance:</strong> Distance (meters) to closest structural body.</li>
-                <li><i class="fa-solid fa-circle-dot text-info me-2"></i><strong>Building Area Ratio:</strong> Proportion of built-up spatial grid.</li>
+            <ul class="list-unstyled text-secondary" style="line-height: 2.1; font-size: 0.93rem;">
+                <li><i class="fa-solid fa-circle-dot text-info me-2" style="font-size: 0.6rem;"></i><strong>LST (Land Surface Temperature):</strong> Ground truth from thermal bands.</li>
+                <li><i class="fa-solid fa-circle-dot text-info me-2" style="font-size: 0.6rem;"></i><strong>NDVI (Vegetation Index):</strong> Density of green vegetation canopy.</li>
+                <li><i class="fa-solid fa-circle-dot text-info me-2" style="font-size: 0.6rem;"></i><strong>Nearest Building Distance:</strong> Distance (m) to closest structural body.</li>
+                <li><i class="fa-solid fa-circle-dot text-info me-2" style="font-size: 0.6rem;"></i><strong>Building Area Ratio:</strong> Proportion of built-up spatial grid.</li>
+                <li><i class="fa-solid fa-circle-dot text-info me-2" style="font-size: 0.6rem;"></i><strong>Building Count/Density:</strong> Structural density within 500m buffer.</li>
             </ul>
         </div>
     </div>
@@ -119,36 +123,29 @@ document.getElementById('run-pipeline-btn').addEventListener('click', function()
     const consoleBox = document.getElementById('pipeline-console');
     const statusPill = document.getElementById('pipeline-status');
     const progressBar = document.getElementById('pipeline-progress');
-    
-    // Reset and reveal panel
+
+    // Reset and reveal
     panel.classList.remove('d-none');
     consoleBox.innerHTML = '<div class="logs-line">[SYSTEM] Initializing telemetry channels...</div>';
-    statusPill.className = 'badge bg-warning text-dark px-3 py-2';
+    statusPill.className = 'badge bg-warning px-3 py-2';
     statusPill.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-2"></i>Running Predictions...';
     progressBar.style.width = '10%';
     progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-info';
-    
-    // Scroll to panel
+
     panel.scrollIntoView({ behavior: 'smooth' });
-    
-    // Add periodic log updates
+
     let progress = 10;
     const interval = setInterval(() => {
         if (progress < 85) {
             progress += 15;
             progressBar.style.width = progress + '%';
-            if (progress === 25) {
-                appendLog('Retrieving model checkpoints...', 'text-secondary');
-            } else if (progress === 40) {
-                appendLog('Loading and verifying spatial georeferenced dataset (10,000 points)...', 'text-secondary');
-            } else if (progress === 55) {
-                appendLog('Running RandomForestRegressor estimator batch inference...', 'text-secondary');
-            } else if (progress === 70) {
-                appendLog('Evaluating spatial cross-validation metrics...', 'text-secondary');
-            }
+            if (progress === 25)      appendLog('Retrieving model checkpoints from disk...', 'text-secondary');
+            else if (progress === 40) appendLog('Loading spatial georeferenced dataset (10,000+ points)...', 'text-secondary');
+            else if (progress === 55) appendLog('Running RandomForestRegressor batch inference...', 'text-secondary');
+            else if (progress === 70) appendLog('Evaluating spatial cross-validation metrics...', 'text-secondary');
         }
     }, 800);
-    
+
     function appendLog(text, className = '') {
         const line = document.createElement('div');
         line.className = `logs-line ${className}`;
@@ -156,23 +153,20 @@ document.getElementById('run-pipeline-btn').addEventListener('click', function()
         consoleBox.appendChild(line);
         consoleBox.scrollTop = consoleBox.scrollHeight;
     }
-    
-    // Send post request to run-analysis
-    fetch('/run-analysis', {
-        method: 'POST'
-    })
+
+    fetch('/run-analysis', { method: 'POST' })
     .then(response => response.json())
     .then(data => {
         clearInterval(interval);
         progressBar.style.width = '100%';
         progressBar.className = 'progress-bar bg-success';
-        
+
         if (data.success) {
-            statusPill.className = 'badge bg-success text-white px-3 py-2';
+            statusPill.className = 'badge bg-success px-3 py-2';
             statusPill.innerHTML = '<i class="fa-solid fa-check me-2"></i>Complete';
             data.logs.forEach(log => appendLog(log, 'text-success'));
         } else {
-            statusPill.className = 'badge bg-danger text-white px-3 py-2';
+            statusPill.className = 'badge bg-danger px-3 py-2';
             statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>Error';
             appendLog('Pipeline failed: ' + data.message, 'err');
         }
@@ -181,7 +175,7 @@ document.getElementById('run-pipeline-btn').addEventListener('click', function()
         clearInterval(interval);
         progressBar.style.width = '100%';
         progressBar.className = 'progress-bar bg-danger';
-        statusPill.className = 'badge bg-danger text-white px-3 py-2';
+        statusPill.className = 'badge bg-danger px-3 py-2';
         statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>Failed';
         appendLog('Connection error: ' + error.message, 'err');
     });

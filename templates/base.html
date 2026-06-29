@@ -3,23 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}ISRO Urban Heat Mitigation{% endblock %} - Space AI Platform</title>
-    
+    <meta name="description" content="ISRO Urban Heat Island Mitigation Platform — Geospatial AI for Lucknow Land Surface Temperature Analysis using ML, SHAP, and Satellite Remote Sensing.">
+    <meta name="keywords" content="ISRO, Urban Heat Island, UHI, Land Surface Temperature, LST, NDVI, Machine Learning, GIS, SHAP, Geospatial AI">
+    <meta name="author" content="ISRO UHI Mitigation Team">
+    <title>{% block title %}ISRO Urban Heat Mitigation{% endblock %} — Space AI Platform</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>" type="image/svg+xml">
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
+
+    <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Custom Style Sheet -->
+
+    <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+
     {% block extra_head %}{% endblock %}
 </head>
 <body>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle" aria-label="Toggle navigation menu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay"></div>
+
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
@@ -32,7 +47,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <ul class="sidebar-menu">
                 <li class="menu-item {% if request.path == '/' %}active{% endif %}">
                     <a href="{{ url_for('main.home') }}" class="menu-link">
@@ -42,7 +57,7 @@
                 </li>
                 <li class="menu-item {% if request.path == '/dashboard' %}active{% endif %}">
                     <a href="{{ url_for('dashboard.dashboard') }}" class="menu-link">
-                        <i class="fa-solid fa-chart-line"></i>
+                        <i class="fa-solid fa-gauge-high"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
@@ -89,28 +104,29 @@
                     </a>
                 </li>
             </ul>
-            
+
             <div class="sidebar-footer">
-                <div>Model: RandomForest</div>
+                <div style="color: var(--text-muted); font-size: 0.72rem; margin-bottom: 4px;">Best Model</div>
+                <div style="color: var(--text-primary); font-weight: 600;">RandomForest <span style="color: var(--accent-blue); font-size: 0.72rem;">R² 0.99</span></div>
                 <div class="status-pill">
                     <div class="status-dot"></div>
-                    LST Engine: Active
+                    LST Engine Active
                 </div>
             </div>
         </aside>
-        
+
         <!-- Main Content Area -->
         <main class="main-content">
             {% block content %}{% endblock %}
         </main>
     </div>
-    
+
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Base Script -->
+
+    <!-- Global Scripts -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,14 +1,51 @@
 # Python
 __pycache__/
-*.pyc
-.venv/
+*.py[cod]
+*$py.class
 
-# Model files
-outputs/models/
-*.pkl
+# Virtual Environment
+.venv/
+venv/
+env/
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Environment
+# VS Code
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Environment variables
 .env
+.env.*
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Model Cache (keep if you don't want to upload trained models)
+# outputs/models/
+# *.pkl
+
+# Large datasets (uncomment if datasets are too large)
+# data/*.csv
+# data/*.geojson
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
