@@ -90,3 +90,23 @@ FEATURE_COLUMNS: list = [
     COL_BUILDING_AREA_RATIO,
 ]
 TARGET_COLUMN: str = COL_TEMP
+
+# ── Spatial Cross Validation ───────────────────────────────────────────────────
+# Grid cell size in decimal degrees (≈1 km at Lucknow's latitude).
+# Each unique (floor(lon/GRID_SIZE), floor(lat/GRID_SIZE)) pair becomes one
+# spatial group; GroupKFold ensures no group straddles train and test.
+SPATIAL_GRID_SIZE: float = 0.01
+SPATIAL_CV_N_SPLITS: int = 5
+SPATIAL_CV_RESULTS_FILE: Path = REPORT_DIR / "spatial_cv_results.csv"
+SPATIAL_CV_SUMMARY_FILE: Path = REPORT_DIR / "spatial_cv_summary.json"
+SPATIAL_CV_REPORT_FILE: Path = PROJECT_ROOT / "SPATIAL_CV_REPORT.md"
+
+# ── Explainable AI (SHAP) ──────────────────────────────────────────────────────
+EXPLAINABILITY_DIR: Path = OUTPUT_DIR / "explainability"
+SHAP_SUMMARY_PLOT: Path = EXPLAINABILITY_DIR / "shap_summary.png"
+SHAP_BAR_PLOT: Path = EXPLAINABILITY_DIR / "shap_bar.png"
+SHAP_DEPENDENCE_NDVI: Path = EXPLAINABILITY_DIR / "dependence_ndvi.png"
+SHAP_DEPENDENCE_NEAREST_BUILDING: Path = EXPLAINABILITY_DIR / "dependence_nearest_building_distance.png"
+SHAP_WATERFALL_PLOT: Path = EXPLAINABILITY_DIR / "shap_waterfall.png"
+SHAP_CONTRIBUTIONS_FILE: Path = REPORT_DIR / "shap_feature_contributions.csv"
+SHAP_REPORT_FILE: Path = PROJECT_ROOT / "SHAP_REPORT.md"

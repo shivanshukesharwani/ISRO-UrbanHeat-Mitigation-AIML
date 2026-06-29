@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-gauge-high text-info me-2"></i>Lucknow Environmental Dashboard</h1>
+    <p class="page-subtitle font-monospace">Real-time geospatial statistics from Lucknow municipal datasets</p>
+</div>
+
+<!-- KPI Cards Grid -->
+<div class="kpi-container">
+    <div class="glass-panel kpi-card">
+        <div class="kpi-title">Total Data Points</div>
+        <div class="kpi-value">{{ "{:,}".format(metrics.total_points) }}</div>
+        <div class="kpi-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card kpi-orange">
+        <div class="kpi-title">Average Temperature</div>
+        <div class="kpi-value">{{ metrics.avg_temp }} °C</div>
+        <div class="kpi-icon"><i class="fa-solid fa-temperature-half"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card kpi-red">
+        <div class="kpi-title">Maximum Temperature</div>
+        <div class="kpi-value">{{ metrics.max_temp }} °C</div>
+        <div class="kpi-icon"><i class="fa-solid fa-temperature-arrow-up"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card kpi-green">
+        <div class="kpi-title">Average NDVI</div>
+        <div class="kpi-value">{{ metrics.avg_ndvi }}</div>
+        <div class="kpi-icon"><i class="fa-solid fa-seedling"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card kpi-red">
+        <div class="kpi-title">High-Heat Hotspots</div>
+        <div class="kpi-value">{{ "{:,}".format(metrics.hotspot_count) }}</div>
+        <div class="kpi-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card">
+        <div class="kpi-title">Total Structures</div>
+        <div class="kpi-value">{{ "{:,}".format(metrics.total_buildings) }}</div>
+        <div class="kpi-icon"><i class="fa-solid fa-building"></i></div>
+    </div>
+    
+    <div class="glass-panel kpi-card kpi-green">
+        <div class="kpi-title">Cooling Potential</div>
+        <div class="kpi-value">~{{ metrics.cooling_potential }} °C</div>
+        <div class="kpi-icon"><i class="fa-solid fa-snowflake"></i></div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4">
+    <!-- Temperature Histogram -->
+    <div class="col-md-6 col-lg-8">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-chart-bar"></i>Temperature Distribution (LST Histogram)</h3>
+            <div style="position: relative; height: 350px;">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Heat Level Pie Chart -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-chart-pie"></i>Zone Heat Levels</h3>
+            <div style="position: relative; height: 350px;" class="d-flex align-items-center justify-content-center">
+                <canvas id="heatLevelChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NDVI Histogram -->
+    <div class="col-12">
+        <div class="glass-panel p-4">
+            <h3 class="card-title-custom"><i class="fa-solid fa-chart-area"></i>Vegetation Index Distribution (NDVI Histogram)</h3>
+            <div style="position: relative; height: 300px;">
+                <canvas id="ndviChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Colors
+const orangeColor = 'rgba(255, 127, 14, 0.7)';
+const orangeBorder = 'rgba(255, 127, 14, 1)';
+const blueColor = 'rgba(0, 194, 255, 0.7)';
+const blueBorder = 'rgba(0, 194, 255, 1)';
+
+// Temperature Chart
+const tempCtx = document.getElementById('tempChart').getContext('2d');
+new Chart(tempCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ chart_data.temp_labels | tojson }},
+        datasets: [{
+            label: 'Grid Points Count',
+            data: {{ chart_data.temp_data | tojson }},
+            backgroundColor: orangeColor,
+            borderColor: orangeBorder,
+            borderWidth: 1.5,
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#111625',
+                titleColor: '#00c2ff',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }
+        },
+        scales: {
+            y: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#a0aec0' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#a0aec0', maxRotation: 45, minRotation: 45 }
+            }
+        }
+    }
+});
+
+// Heat Level Pie Chart
+const pieCtx = document.getElementById('heatLevelChart').getContext('2d');
+new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ chart_data.pie_labels | tojson }},
+        datasets: [{
+            data: {{ chart_data.pie_data | tojson }},
+            backgroundColor: [
+                'rgba(46, 213, 115, 0.75)',  // Low
+                'rgba(255, 127, 14, 0.75)',  // Medium
+                'rgba(255, 71, 87, 0.75)'    // High
+            ],
+            borderColor: [
+                '#2ed573',
+                '#ff7f0e',
+                '#ff4757'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { color: '#e2e8f0', font: { family: 'Inter' } }
+            },
+            tooltip: {
+                backgroundColor: '#111625',
+                titleColor: '#00c2ff',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }
+        },
+        cutout: '60%'
+    }
+});
+
+// NDVI Chart
+const ndviCtx = document.getElementById('ndviChart').getContext('2d');
+new Chart(ndviCtx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_data.ndvi_labels | tojson }},
+        datasets: [{
+            label: 'Density Profile',
+            data: {{ chart_data.ndvi_data | tojson }},
+            backgroundColor: 'rgba(46, 213, 115, 0.1)',
+            borderColor: '#2ed573',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#2ed573',
+            pointRadius: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#111625',
+                titleColor: '#2ed573',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }
+        },
+        scales: {
+            y: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#a0aec0' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#a0aec0', maxRotation: 45, minRotation: 45 }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

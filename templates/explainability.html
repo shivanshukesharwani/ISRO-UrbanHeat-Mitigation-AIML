@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Explainability{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-brain text-info me-2"></i>Explainable AI (XAI) & SHAP Analysis</h1>
+    <p class="page-subtitle font-monospace">Exposing black-box predictions to identify local land surface temperature drivers</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Importance Table and Chart -->
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-list-ol"></i>Feature Importance Ranking</h3>
+            <div style="position: relative; height: 260px;" class="mb-4">
+                <canvas id="importanceChart"></canvas>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="custom-table m-0">
+                    <thead>
+                        <tr>
+                            <th>Feature Name</th>
+                            <th>Relative Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for imp in importances %}
+                        <tr>
+                            <td class="font-monospace text-info">{{ imp.feature }}</td>
+                            <td>{{ "{:.4%}".format(imp.importance) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabbed SHAP Plots Display -->
+    <div class="col-lg-7">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="card-title-custom"><i class="fa-solid fa-image-portrait"></i>SHAP Visualizations</h3>
+                
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs border-bottom-0 mb-3" id="shapTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="btn btn-glass active me-2 mb-2" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button" role="tab" aria-controls="summary" aria-selected="true">
+                            SHAP Summary Plot
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="btn btn-glass me-2 mb-2" id="bar-tab" data-bs-toggle="tab" data-bs-target="#bar" type="button" role="tab" aria-controls="bar" aria-selected="false">
+                            SHAP Bar Plot
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="btn btn-glass me-2 mb-2" id="waterfall-tab" data-bs-toggle="tab" data-bs-target="#waterfall" type="button" role="tab" aria-controls="waterfall" aria-selected="false">
+                            SHAP Waterfall Plot
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="btn btn-glass mb-2" id="dependence-tab" data-bs-toggle="tab" data-bs-target="#dependence" type="button" role="tab" aria-controls="dependence" aria-selected="false">
+                            Feature Dependence
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Tab contents -->
+                <div class="tab-content" id="shapTabsContent">
+                    <!-- SHAP Summary -->
+                    <div class="tab-pane fade show active" id="summary" role="tabpanel" aria-labelledby="summary-tab">
+                        <div class="shap-img-card glass-panel">
+                            <div class="shap-img-title">Beeswarm plot presenting feature distribution impacts on LST</div>
+                            <img src="{{ url_for('explainability.serve_shap_image', filename='shap_summary.png') }}" alt="SHAP Beeswarm Plot" class="shap-img">
+                        </div>
+                    </div>
+                    
+                    <!-- SHAP Bar -->
+                    <div class="tab-pane fade" id="bar" role="tabpanel" aria-labelledby="bar-tab">
+                        <div class="shap-img-card glass-panel">
+                            <div class="shap-img-title">Mean absolute SHAP value representing average magnitude of impact</div>
+                            <img src="{{ url_for('explainability.serve_shap_image', filename='shap_bar.png') }}" alt="SHAP Bar Plot" class="shap-img">
+                        </div>
+                    </div>
+                    
+                    <!-- SHAP Waterfall -->
+                    <div class="tab-pane fade" id="waterfall" role="tabpanel" aria-labelledby="waterfall-tab">
+                        <div class="shap-img-card glass-panel">
+                            <div class="shap-img-title">Step-by-step feature contribution explanation for an individual grid point</div>
+                            <img src="{{ url_for('explainability.serve_shap_image', filename='shap_waterfall.png') }}" alt="SHAP Waterfall Plot" class="shap-img">
+                        </div>
+                    </div>
+                    
+                    <!-- Dependence Plots -->
+                    <div class="tab-pane fade" id="dependence" role="tabpanel" aria-labelledby="dependence-tab">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="shap-img-card glass-panel">
+                                    <div class="shap-img-title">NDVI Dependence (shows non-linear cooling relationship)</div>
+                                    <img src="{{ url_for('explainability.serve_shap_image', filename='dependence_ndvi.png') }}" alt="NDVI Dependence Plot" class="shap-img">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="shap-img-card glass-panel">
+                                    <div class="shap-img-title">Nearest Building Distance Dependence</div>
+                                    <img src="{{ url_for('explainability.serve_shap_image', filename='dependence_nearest_building_distance.png') }}" alt="Building Distance Dependence Plot" class="shap-img">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-dark glass-panel m-0 p-3 mt-4" style="border-left: 4px solid var(--accent-blue);">
+                <div class="small text-secondary" style="line-height: 1.6;">
+                    <i class="fa-solid fa-lightbulb text-warning me-2"></i><strong>Explainability Insight:</strong>
+                    The SHAP summary chart demonstrates that higher NDVI values push temperatures downwards (negative SHAP contribution), whereas high building proximity values drag predicted temperatures upwards (positive SHAP contribution).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const importanceData = {{ chart_data | tojson }};
+
+const ctx = document.getElementById('importanceChart').getContext('2d');
+new Chart(ctx, {
+    type: 'pointer',
+    type: 'bar',
+    data: {
+        labels: importanceData.features,
+        datasets: [{
+            label: 'Model Feature Gini Importance',
+            data: importanceData.values,
+            backgroundColor: 'rgba(0, 194, 255, 0.75)',
+            borderColor: '#00c2ff',
+            borderWidth: 1.5,
+            borderRadius: 4
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#111625',
+                titleColor: '#00c2ff',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }
+        },
+        scales: {
+            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#a0aec0' } },
+            y: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+        }
+    }
+});
+</script>
+{% endblock %}

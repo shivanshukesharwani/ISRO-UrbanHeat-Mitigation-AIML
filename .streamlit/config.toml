@@ -1,0 +1,11 @@
+[theme]
+primaryColor = "#ff7f0e"          # Orange Accent
+backgroundColor = "#0b132b"      # Deep Blue Background
+secondaryBackgroundColor = "#1c2541" # Sidebar / Card Background
+textColor = "#ffffff"            # White Text
+font = "sans serif"
+
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = false

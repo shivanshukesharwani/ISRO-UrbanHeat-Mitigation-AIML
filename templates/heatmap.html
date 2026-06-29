@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Geospatial Heat Map{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-map-location-dot text-info me-2"></i>Lucknow Land Surface Temperature</h1>
+        <p class="page-subtitle">Interactive Leaflet.js Map presenting heat signatures and UHI hotspots</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Map Canvas Panel -->
+    <div class="col-lg-9">
+        <div class="glass-panel p-2">
+            <div id="map-container" class="map-iframe-container">
+                <button id="fullscreen-btn" class="fullscreen-btn">
+                    <i class="fa-solid fa-expand me-1"></i> Fullscreen
+                </button>
+                <iframe id="map-frame" class="map-iframe" src="{{ url_for('main.serve_maps', filename='lucknow_heat_map.html') }}" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Info Panel -->
+    <div class="col-lg-3">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h4 class="text-white mb-3"><i class="fa-solid fa-circle-info text-info me-2"></i>GIS Layer Controls</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    This map contains 10,000 active geolocated measurements. You can toggle individual layers using the controller in the top-right corner of the map.
+                </p>
+                
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                
+                <h5 class="text-white mb-2 fs-6">Available Layers:</h5>
+                <ul class="list-unstyled text-secondary small" style="line-height: 1.8;">
+                    <li><i class="fa-solid fa-layer-group text-info me-2"></i><strong>Temperature Heatmap:</strong> Gradient density weighted by temperature.</li>
+                    <li><i class="fa-solid fa-circle-exclamation text-danger me-2"></i><strong>Hotspots (Top 10%):</strong> Red circle markers marking high thermal spots (> 34.5°C).</li>
+                    <li><i class="fa-solid fa-circle-dot text-success me-2"></i><strong>All Points:</strong> Classifies low, medium, and high temperature grids (hidden by default).</li>
+                </ul>
+                
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                
+                <h5 class="text-white mb-2 fs-6">Map Info:</h5>
+                <ul class="list-unstyled text-secondary small" style="line-height: 1.8;">
+                    <li><strong>Target:</strong> Lucknow Municipal Area</li>
+                    <li><strong>Center Coordinates:</strong> 26.85° N, 80.95° E</li>
+                    <li><strong>Base Map:</strong> CartoDB Dark Matter</li>
+                </ul>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('main.download_file', file_type='heatmap') }}" class="btn btn-primary-custom w-100">
+                    <i class="fa-solid fa-download me-2"></i>Download Map HTML
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('fullscreen-btn').addEventListener('click', function() {
+    const mapContainer = document.getElementById('map-container');
+    if (!document.fullscreenElement) {
+        mapContainer.requestFullscreen().then(() => {
+            this.innerHTML = '<i class="fa-solid fa-compress me-1"></i> Exit Fullscreen';
+        }).catch(err => {
+            alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+        });
+    } else {
+        document.exitFullscreen().then(() => {
+            this.innerHTML = '<i class="fa-solid fa-expand me-1"></i> Fullscreen';
+        });
+    }
+});
+
+// Sync button text on ESC key exit
+document.addEventListener('fullscreenchange', function() {
+    const btn = document.getElementById('fullscreen-btn');
+    if (!document.fullscreenElement) {
+        btn.innerHTML = '<i class="fa-solid fa-expand me-1"></i> Fullscreen';
+    }
+});
+</script>
+{% endblock %}

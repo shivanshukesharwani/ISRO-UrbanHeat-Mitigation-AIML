@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Cooling Scenario Simulator{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-snowflake text-info me-2"></i>Urban Cooling Scenario Simulator</h1>
+    <p class="page-subtitle">Model the impact of greening and high albedo urban interventions using ML inference</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Interventions Panel -->
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-sliders text-warning"></i>Mitigation Interventions</h3>
+            
+            <form id="simulator-form">
+                <!-- Base NDVI Delta -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Increase NDVI Delta:</span>
+                        <span id="ndvi-val" class="slider-val">0.00</span>
+                    </div>
+                    <input type="range" class="form-range" id="ndvi_slider" min="0.00" max="0.50" value="0.00" step="0.01">
+                </div>
+                
+                <!-- Tree Plantation % -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Tree Plantation Intensity:</span>
+                        <span id="tree-val" class="slider-val">0 %</span>
+                    </div>
+                    <input type="range" class="form-range" id="tree_slider" min="0" max="100" value="0" step="5">
+                </div>
+                
+                <!-- Green Roof % -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Green Roof Adoption:</span>
+                        <span id="greenroof-val" class="slider-val">0 %</span>
+                    </div>
+                    <input type="range" class="form-range" id="greenroof_slider" min="0" max="100" value="0" step="5">
+                </div>
+                
+                <!-- Cool Roof % -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Cool Roof (Albedo):</span>
+                        <span id="coolroof-val" class="slider-val">0 %</span>
+                    </div>
+                    <input type="range" class="form-range" id="coolroof_slider" min="0" max="100" value="0" step="5">
+                </div>
+                
+                <!-- Reflective Surface % -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Reflective Surface (Pavements):</span>
+                        <span id="reflective-val" class="slider-val">0 %</span>
+                    </div>
+                    <input type="range" class="form-range" id="reflective_slider" min="0" max="100" value="0" step="5">
+                </div>
+                
+                <!-- Water Body % -->
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Water Body Additions:</span>
+                        <span id="waterbody-val" class="slider-val">0 %</span>
+                    </div>
+                    <input type="range" class="form-range" id="waterbody_slider" min="0" max="100" value="0" step="5">
+                </div>
+                
+                <button type="submit" id="simulate-btn" class="btn btn-orange-custom w-100 py-3 mt-2">
+                    <span id="btn-text"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Simulate Cooling</span>
+                    <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Simulation Results & KPIs -->
+    <div class="col-lg-8">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="card-title-custom"><i class="fa-solid fa-chart-line text-success"></i>Simulation Performance Results</h3>
+                
+                <div class="kpi-container mb-4">
+                    <div class="glass-panel kpi-card">
+                        <div class="kpi-title">Original Average</div>
+                        <div id="kpi-orig-temp" class="kpi-value">-- °C</div>
+                        <div class="kpi-icon"><i class="fa-solid fa-temperature-empty"></i></div>
+                    </div>
+                    <div class="glass-panel kpi-card kpi-orange">
+                        <div class="kpi-title">Simulated Average</div>
+                        <div id="kpi-sim-temp" class="kpi-value">-- °C</div>
+                        <div class="kpi-icon"><i class="fa-solid fa-temperature-half"></i></div>
+                    </div>
+                    <div class="glass-panel kpi-card kpi-green">
+                        <div class="kpi-title">Average Cooling</div>
+                        <div id="kpi-avg-cooling" class="kpi-value">-- °C</div>
+                        <div class="kpi-icon"><i class="fa-solid fa-snowflake"></i></div>
+                    </div>
+                    <div class="glass-panel kpi-card kpi-green">
+                        <div class="kpi-title">Max Cooling Spot</div>
+                        <div id="kpi-max-cooling" class="kpi-value">-- °C</div>
+                        <div class="kpi-icon"><i class="fa-solid fa-temperature-arrow-down"></i></div>
+                    </div>
+                </div>
+                
+                <!-- Density overlay graph -->
+                <div style="position: relative; height: 260px;">
+                    <canvas id="compKdeChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="alert alert-dark glass-panel m-0 p-3" style="border-left: 4px solid var(--accent-blue);">
+                <div class="small text-secondary" style="line-height: 1.6;">
+                    <i class="fa-solid fa-circle-info text-info me-2"></i><strong>Scientific Insight:</strong> 
+                    Urban greening shifts the land surface temperature (LST) distribution profile leftward (colder). Cool roofs directly reduce heat absorption, mitigating the extreme hotspots and flattening the temperature peaks.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simulated Map and Cooling Distribution -->
+<div class="row g-4">
+    <!-- Simulated Map -->
+    <div class="col-lg-7">
+        <div class="glass-panel p-3">
+            <h3 class="card-title-custom"><i class="fa-solid fa-map-location-dot"></i>Scenario Mitigation Map</h3>
+            <div id="map-container" class="map-iframe-container" style="height: 450px;">
+                <iframe id="map-frame" class="map-iframe" src="{{ url_for('main.serve_maps', filename='lucknow_cooling_map.html') }}"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cooling Magnitude Distribution -->
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-chart-simple"></i>Cooling Magnitude Distribution</h3>
+            <div style="position: relative; height: 350px;">
+                <canvas id="coolingDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Sliders value display synchronization
+const syncSlider = (sliderId, valId, suffix = '') => {
+    const slider = document.getElementById(sliderId);
+    const label = document.getElementById(valId);
+    slider.addEventListener('input', () => {
+        label.textContent = slider.value + suffix;
+    });
+};
+
+syncSlider('ndvi_slider', 'ndvi-val');
+syncSlider('tree_slider', 'tree-val', ' %');
+syncSlider('greenroof_slider', 'greenroof-val', ' %');
+syncSlider('coolroof_slider', 'coolroof-val', ' %');
+syncSlider('reflective_slider', 'reflective-val', ' %');
+syncSlider('waterbody_slider', 'waterbody-val', ' %');
+
+// Chart global variables
+let compChart = null;
+let distChart = null;
+
+// Initialize empty or baseline charts
+const initCharts = () => {
+    const compCtx = document.getElementById('compKdeChart').getContext('2d');
+    compChart = new Chart(compCtx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Original Predicted LST',
+                    data: [],
+                    borderColor: 'rgba(255, 71, 87, 0.9)',
+                    backgroundColor: 'rgba(255, 71, 87, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Greened Scenario LST',
+                    data: [],
+                    borderColor: 'rgba(46, 213, 115, 0.9)',
+                    backgroundColor: 'rgba(46, 213, 115, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#a0aec0' } },
+                title: { display: true, text: 'LST Density Profile comparison', color: '#e2e8f0' }
+            },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a0aec0' } },
+                x: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+            }
+        }
+    });
+
+    const distCtx = document.getElementById('coolingDistChart').getContext('2d');
+    distChart = new Chart(distCtx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Grid Points Count',
+                data: [],
+                backgroundColor: 'rgba(0, 194, 255, 0.75)',
+                borderColor: '#00c2ff',
+                borderWidth: 1.5,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Cooling Effect Distribution (Mitigation Magnitude)', color: '#e2e8f0' }
+            },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a0aec0' } },
+                x: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+            }
+        }
+    });
+};
+
+initCharts();
+
+// Run Simulation on Form Submit
+const runSimulation = () => {
+    const simulateBtn = document.getElementById('simulate-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    
+    // Disable inputs
+    simulateBtn.disabled = true;
+    btnText.classList.add('d-none');
+    btnSpinner.classList.remove('d-none');
+    
+    const requestData = {
+        ndvi_increase: parseFloat(document.getElementById('ndvi_slider').value),
+        tree_plantation: parseFloat(document.getElementById('tree_slider').value),
+        green_roof: parseFloat(document.getElementById('greenroof_slider').value),
+        cool_roof: parseFloat(document.getElementById('coolroof_slider').value),
+        reflective_surface: parseFloat(document.getElementById('reflective_slider').value),
+        water_body: parseFloat(document.getElementById('waterbody_slider').value),
+    };
+    
+    fetch('/cooling/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Re-enable inputs
+        simulateBtn.disabled = false;
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        
+        if (data.success) {
+            // Update KPIs
+            document.getElementById('kpi-orig-temp').innerText = `${data.summary.predicted_avg_temp} °C`;
+            document.getElementById('kpi-sim-temp').innerText = `${data.summary.simulated_avg_temp} °C`;
+            document.getElementById('kpi-avg-cooling').innerText = `-${data.summary.avg_cooling} °C`;
+            document.getElementById('kpi-max-cooling').innerText = `-${data.summary.max_cooling} °C`;
+            
+            // Update Iframe src
+            document.getElementById('map-frame').src = data.map_url;
+            
+            // Update charts
+            compChart.data.labels = data.charts.comp_labels;
+            compChart.data.datasets[0].data = data.charts.orig_data;
+            compChart.data.datasets[1].data = data.charts.sim_data;
+            compChart.update();
+            
+            distChart.data.labels = data.charts.cool_labels;
+            distChart.data.datasets[0].data = data.charts.cool_data;
+            distChart.update();
+        } else {
+            alert('Simulation failed: ' + data.message);
+        }
+    })
+    .catch(err => {
+        simulateBtn.disabled = false;
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        alert('Connection error during simulation run: ' + err.message);
+    });
+};
+
+// Form submit listener
+document.getElementById('simulator-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runSimulation();
+});
+
+// Run automatically on page load to populate baseline charts and values
+window.addEventListener('load', () => {
+    runSimulation();
+});
+</script>
+{% endblock %}

@@ -58,7 +58,8 @@ logger = logging.getLogger("isro_pipeline")
 
 # ── Hyperparameter search spaces ───────────────────────────────────────────────
 
-_RF_PARAM_DIST: dict = {
+# RandomForest search space
+RF_PARAMS: dict = {
     "n_estimators": [100, 200, 300, 400],
     "max_depth": [None, 10, 20, 30, 40],
     "min_samples_split": [2, 5, 10],
@@ -66,7 +67,27 @@ _RF_PARAM_DIST: dict = {
     "max_features": ["sqrt", "log2", 0.5, 0.7],
 }
 
-_XGB_PARAM_DIST: dict = {
+# GradientBoosting search space (scikit-learn GBR valid parameters only)
+GB_PARAMS: dict = {
+    "n_estimators": [100, 200, 300, 400],
+    "learning_rate": [0.01, 0.05, 0.1, 0.15, 0.2],
+    "max_depth": [3, 4, 5, 6, 7],
+    "subsample": [0.6, 0.7, 0.8, 0.9, 1.0],
+    "min_samples_split": [2, 5, 10],
+    "min_samples_leaf": [1, 2, 4],
+}
+
+# ExtraTrees search space
+ET_PARAMS: dict = {
+    "n_estimators": [100, 200, 300, 400],
+    "max_depth": [None, 10, 20, 30],
+    "min_samples_split": [2, 5, 10],
+    "min_samples_leaf": [1, 2, 4],
+    "max_features": ["sqrt", "log2", 0.5, 0.7],
+}
+
+# XGBoost search space (xgboost-specific parameters)
+XGB_PARAMS: dict = {
     "n_estimators": [100, 200, 300, 400],
     "learning_rate": [0.01, 0.05, 0.1, 0.15, 0.2],
     "max_depth": [3, 4, 5, 6, 7, 9],
@@ -76,8 +97,12 @@ _XGB_PARAM_DIST: dict = {
     "reg_lambda": [1, 1.5, 2],
 }
 
-# Extra Trees: use a well-known performant config (no tuning — very fast)
-_ET_PARAMS: dict = {
+# Keep legacy aliases for internal fixed-config constructors
+_RF_PARAM_DIST = RF_PARAMS
+_XGB_PARAM_DIST = XGB_PARAMS
+
+# Extra Trees: well-known performant fixed config (used when tuned=False)
+_ET_FIXED_PARAMS: dict = {
     "n_estimators": 300,
     "min_samples_split": 2,
     "min_samples_leaf": 1,
@@ -94,6 +119,14 @@ _GBT_PARAMS: dict = {
     "subsample": 0.8,
     "min_samples_split": 5,
     "random_state": RF_RANDOM_STATE,
+}
+
+# Map estimator class names → their own search spaces
+_ESTIMATOR_PARAM_MAP: dict[str, dict] = {
+    "RandomForestRegressor": RF_PARAMS,
+    "GradientBoostingRegressor": GB_PARAMS,
+    "ExtraTreesRegressor": ET_PARAMS,
+    "XGBRegressor": XGB_PARAMS,
 }
 
 
@@ -150,30 +183,28 @@ def run_benchmark(
     )
 
     # ── Define models to benchmark ─────────────────────────────────────────────
+    xgb_model, xgb_tuned = _build_xgb(RF_RANDOM_STATE)
+
     model_configs: list[dict] = [
         {
             "name": "RandomForest",
             "tuned": True,
             "model": RandomForestRegressor(random_state=RF_RANDOM_STATE, n_jobs=-1),
-            "param_dist": _RF_PARAM_DIST,
         },
         {
             "name": "ExtraTrees",
-            "tuned": False,
-            "model": ExtraTreesRegressor(**_ET_PARAMS),
-            "param_dist": None,
+            "tuned": True,
+            "model": ExtraTreesRegressor(random_state=RF_RANDOM_STATE, n_jobs=-1),
         },
         {
             "name": "GradientBoosting",
-            "tuned": False,
-            "model": GradientBoostingRegressor(**_GBT_PARAMS),
-            "param_dist": None,
+            "tuned": True,
+            "model": GradientBoostingRegressor(random_state=RF_RANDOM_STATE),
         },
         {
             "name": "XGBoost",
-            "tuned": True,
-            "model": _build_xgb(RF_RANDOM_STATE),
-            "param_dist": _XGB_PARAM_DIST,
+            "tuned": xgb_tuned,
+            "model": xgb_model,
         },
     ]
 
@@ -186,7 +217,6 @@ def run_benchmark(
 
         model, train_sec, best_params = _fit_model(
             cfg["model"],
-            cfg["param_dist"],
             X_train, y_train,
             n_iter=n_iter_search,
             cv=cv_folds,
@@ -354,8 +384,15 @@ def update_eval_report_with_benchmark(
 # ── Private helpers ────────────────────────────────────────────────────────────
 
 
-def _build_xgb(random_state: int) -> Any:
-    """Construct an XGBRegressor, falling back gracefully if not installed."""
+def _build_xgb(random_state: int) -> tuple[Any, bool]:
+    """
+    Construct an XGBRegressor, falling back gracefully if not installed.
+
+    Returns:
+        (estimator, tuned) — tuned=True when XGBoost is available so that
+        RandomizedSearchCV will be used with XGB_PARAMS; tuned=False for the
+        GradientBoosting fallback so that GB_PARAMS is used instead.
+    """
     try:
         from xgboost import XGBRegressor  # type: ignore
         return XGBRegressor(
@@ -363,15 +400,14 @@ def _build_xgb(random_state: int) -> Any:
             n_jobs=-1,
             tree_method="hist",   # fast histogram method
             verbosity=0,
-        )
+        ), True
     except ImportError:
         logger.warning("xgboost not installed — replacing with GradientBoosting.")
-        return GradientBoostingRegressor(**_GBT_PARAMS)
+        return GradientBoostingRegressor(random_state=random_state), True
 
 
 def _fit_model(
     model: Any,
-    param_dist: dict | None,
     X_train: pd.DataFrame,
     y_train: pd.Series,
     n_iter: int,
@@ -381,9 +417,16 @@ def _fit_model(
     """
     Fit a model, optionally wrapping it in RandomizedSearchCV.
 
+    The correct parameter grid is selected automatically by inspecting the
+    estimator's class name, ensuring that no estimator receives hyperparameters
+    that belong to a different algorithm.
+
     Returns:
         (fitted_model, elapsed_seconds, best_params_or_None)
     """
+    estimator_class = type(model).__name__
+    param_dist: dict | None = _ESTIMATOR_PARAM_MAP.get(estimator_class) if tuned else None
+
     if tuned and param_dist:
         search = RandomizedSearchCV(
             model,

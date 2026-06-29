@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Downloads{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-file-arrow-down text-info me-2"></i>Report Downloads & Data Export</h1>
+    <p class="page-subtitle">Export trained models, prediction reports, geospatial datasets, and maps for local analysis</p>
+</div>
+
+<div class="row g-4">
+    <!-- Evaluation Metrics Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-file-code text-info" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">JSON</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Evaluation Report</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    Contains comprehensive dataset metrics, minimum/maximum temperature ranges, Gini feature importance calculations, and training configurations.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='evaluation') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download JSON
+            </a>
+        </div>
+    </div>
+
+    <!-- Predictions CSV Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-file-csv text-warning" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">CSV</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Predictions Log</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    The complete batch prediction results of the 10,000 points. Columns include original features, predicted temperatures, and classifications.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='predictions_csv') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- GeoJSON Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-map text-success" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">GeoJSON</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Geospatial Predictions</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    Geospatial dataset preserving spatial features (Point coordinate geometries) for direct loading in GIS platforms like QGIS or ArcGIS.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='predictions_geojson') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download GeoJSON
+            </a>
+        </div>
+    </div>
+
+    <!-- Engineered Dataset Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-database text-info" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">CSV</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Engineered Dataset</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    The baseline preprocessed dataset including calculated buffer counts, building area ratios, and structural densities.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='dataset') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download Dataset
+            </a>
+        </div>
+    </div>
+
+    <!-- Best Model PKL Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-microchip text-danger" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">PKL</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Best Model (RandomForest)</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    Serialised scikit-learn regressor model checkpoint. Can be loaded using `joblib` in Python for immediate programmatic inference.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='model') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download PKL Model
+            </a>
+        </div>
+    </div>
+
+    <!-- Maps HTML Archive Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <i class="fa-solid fa-earth-americas text-warning" style="font-size: 2.5rem;"></i>
+                    <span class="badge bg-secondary font-monospace">HTML</span>
+                </div>
+                <h4 class="text-white mb-2 fs-5">Lucknow Interactive Heat Map</h4>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    A standalone, fully self-contained interactive leaflet map showing Lucknow's surface temperature gradients and hotspots.
+                </p>
+            </div>
+            <a href="{{ url_for('main.download_file', file_type='heatmap') }}" class="btn btn-glass w-100 mt-4">
+                <i class="fa-solid fa-download me-2"></i>Download Heat Map
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-square-poll-vertical text-info me-2"></i>Model Benchmark & Validation</h1>
+    <p class="page-subtitle font-monospace">Scientific validation, spatial cross-validation summary, and model performance comparisons</p>
+</div>
+
+<!-- Primary Metrics Summary -->
+<div class="row g-4 mb-4">
+    <!-- Best Model KPI -->
+    <div class="col-lg-3 col-md-6">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="text-secondary text-uppercase small font-monospace">Best Performing Model</h6>
+                <h3 class="fw-bold text-info my-2">{{ metrics.model_type }}</h3>
+                <p class="text-secondary small m-0">Selected based on multi-model benchmark evaluation.</p>
+            </div>
+            <i class="fa-solid fa-award text-info align-self-end" style="font-size: 2rem;"></i>
+        </div>
+    </div>
+    
+    <!-- Benchmark R2 -->
+    <div class="col-lg-3 col-md-6">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="text-secondary text-uppercase small font-monospace">Benchmark R² Score</h6>
+                <h3 class="fw-bold text-warning my-2">{{ "{:.4f}".format(metrics.r2) }}</h3>
+                <p class="text-secondary small m-0">Coefficient of determination on validation split.</p>
+            </div>
+            <i class="fa-solid fa-gauge text-warning align-self-end" style="font-size: 2rem;"></i>
+        </div>
+    </div>
+    
+    <!-- MAE -->
+    <div class="col-lg-3 col-md-6">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="text-secondary text-uppercase small font-monospace">Mean Absolute Error (MAE)</h6>
+                <h3 class="fw-bold text-success my-2">{{ "{:.4f}".format(metrics.mae) }} °C</h3>
+                <p class="text-secondary small m-0">Mean prediction offset from actual LST.</p>
+            </div>
+            <i class="fa-solid fa-circle-check text-success align-self-end" style="font-size: 2rem;"></i>
+        </div>
+    </div>
+    
+    <!-- RMSE -->
+    <div class="col-lg-3 col-md-6">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="text-secondary text-uppercase small font-monospace">Root Mean Squared Error</h6>
+                <h3 class="fw-bold text-success my-2">{{ "{:.4f}".format(metrics.rmse) }} °C</h3>
+                <p class="text-secondary small m-0">Penalized standard deviation of model residuals.</p>
+            </div>
+            <i class="fa-solid fa-chart-line text-success align-self-end" style="font-size: 2rem;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Comparison Bar Chart -->
+    <div class="col-lg-8">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-chart-bar"></i>Model Benchmarking Comparison (R² vs RMSE)</h3>
+            <div style="position: relative; height: 350px;">
+                <canvas id="benchmarkChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Spatial CV Details -->
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="card-title-custom"><i class="fa-solid fa-shield-halved"></i>Spatial Cross-Validation</h3>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    Regular random cross-validation often overestimates model accuracy due to spatial autocorrelation. 
+                    We apply a research-grade <strong>Spatial GroupKFold</strong> validation (grid cell size: 0.01 deg ≈ 1 km²).
+                </p>
+                <hr style="border-color: rgba(255,255,255,0.05);">
+                
+                <table class="w-100 text-secondary small" style="line-height: 2;">
+                    <tr>
+                        <td><strong>Validation Scheme:</strong></td>
+                        <td class="text-white text-end">{{ spatial_cv.method }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Number of Splits (K):</strong></td>
+                        <td class="text-white text-end">{{ spatial_cv.n_splits }} splits</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Spatial Grid Size:</strong></td>
+                        <td class="text-white text-end">{{ spatial_cv.grid_size_deg }}° (deg)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Spatial Groups:</strong></td>
+                        <td class="text-white text-end">{{ "{:,}".format(spatial_cv.total_groups) }}</td>
+                    </tr>
+                    <tr class="border-top" style="border-color: rgba(255,255,255,0.05);">
+                        <td class="pt-2 text-info"><strong>Spatial CV Mean R²:</strong></td>
+                        <td class="pt-2 text-info text-end fw-bold">{{ spatial_cv.mean_r2 }} ± {{ spatial_cv.std_r2 }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-success"><strong>Spatial CV Mean MAE:</strong></td>
+                        <td class="text-success text-end fw-bold">{{ spatial_cv.mean_mae }} °C</td>
+                    </tr>
+                    <tr>
+                        <td class="text-success"><strong>Spatial CV Mean RMSE:</strong></td>
+                        <td class="text-success text-end fw-bold">{{ spatial_cv.mean_rmse }} °C</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Table -->
+<div class="glass-panel p-4 mb-4">
+    <h3 class="card-title-custom"><i class="fa-solid fa-list-check"></i>Pipeline Multi-Model Comparison</h3>
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Model Architecture</th>
+                    <th>R² Score</th>
+                    <th>MAE (°C)</th>
+                    <th>RMSE (°C)</th>
+                    <th>Training Duration (s)</th>
+                    <th>Prediction Latency (s)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in comparisons %}
+                <tr class="{% if comp.model == 'RandomForest' %}table-active border-info{% endif %}">
+                    <td>
+                        <strong>{{ comp.model }}</strong>
+                        {% if comp.model == 'RandomForest' %}
+                        <span class="badge bg-info text-dark ms-2">WINNER</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-info">{{ comp.r2 }}</td>
+                    <td>{{ comp.mae }}</td>
+                    <td>{{ comp.rmse }}</td>
+                    <td>{{ comp.train_time_s }} s</td>
+                    <td>{{ comp.predict_time_s }} s</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const compChartData = {{ comp_chart | tojson }};
+
+const ctx = document.getElementById('benchmarkChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: compChartData.models,
+        datasets: [
+            {
+                label: 'R² Score (Higher is Better)',
+                data: compChartData.r2,
+                backgroundColor: 'rgba(0, 194, 255, 0.75)',
+                borderColor: '#00c2ff',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                yAxisID: 'y'
+            },
+            {
+                label: 'RMSE Error (Lower is Better)',
+                data: compChartData.rmse,
+                backgroundColor: 'rgba(255, 71, 87, 0.75)',
+                borderColor: '#ff4757',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { labels: { color: '#a0aec0' } },
+            tooltip: {
+                backgroundColor: '#111625',
+                titleColor: '#00c2ff',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#a0aec0' },
+                title: { display: true, text: 'R² Score', color: '#00c2ff' }
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                ticks: { color: '#a0aec0' },
+                title: { display: true, text: 'RMSE (°C)', color: '#ff4757' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#a0aec0' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

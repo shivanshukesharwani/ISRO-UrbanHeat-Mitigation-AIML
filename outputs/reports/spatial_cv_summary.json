@@ -1,0 +1,24 @@
+{
+    "method": "GroupKFold",
+    "n_splits": 5,
+    "grid_size_deg": 0.01,
+    "total_groups": 1175,
+    "total_samples": 10000,
+    "features": [
+        "NDVI",
+        "building_count",
+        "building_density",
+        "total_building_area",
+        "mean_building_area",
+        "max_building_area",
+        "nearest_building_distance",
+        "building_area_ratio"
+    ],
+    "model_type": "RandomForestRegressor",
+    "mean_r2": 0.358605,
+    "std_r2": 0.029478,
+    "mean_mae": 1.026764,
+    "std_mae": 0.022291,
+    "mean_rmse": 1.324975,
+    "std_rmse": 0.035336
+}

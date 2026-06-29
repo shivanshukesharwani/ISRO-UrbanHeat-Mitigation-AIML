@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}LST Batch Prediction{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-upload text-info me-2"></i>Batch Temperature Prediction</h1>
+    <p class="page-subtitle">Upload a custom georeferenced dataset (CSV) to run batch model inference</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Upload Panel -->
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="card-title-custom"><i class="fa-solid fa-file-csv text-warning"></i>CSV Upload Portal</h3>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    The dataset must contain the 8 key features the RandomForestRegressor model was trained on:
+                </p>
+                <div class="bg-dark p-3 rounded mb-3 small" style="font-family: monospace; border: 1px solid rgba(255,255,255,0.05); color: var(--accent-blue);">
+                    NDVI, building_count, building_density, total_building_area, mean_building_area, max_building_area, nearest_building_distance, building_area_ratio
+                </div>
+                
+                <form id="upload-form" enctype="multipart/form-data">
+                    <div id="dropzone" class="upload-dropzone mb-3">
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <h5>Drag & Drop your CSV file here</h5>
+                        <p class="text-secondary small">or click to browse local files</p>
+                        <input type="file" id="file-input" name="file" accept=".csv" class="d-none">
+                        <div id="file-selected-name" class="mt-2 text-warning fw-bold small d-none"></div>
+                    </div>
+                    
+                    <button type="submit" id="predict-btn" class="btn btn-primary-custom w-100 py-3" disabled>
+                        <span id="btn-text"><i class="fa-solid fa-microchip me-2"></i>Run Predictions</span>
+                        <span id="btn-spinner" class="spinner-border spinner-border-sm d-none"></span>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="alert alert-dark glass-panel m-0 p-3 mt-4" style="border-left: 4px solid var(--accent-orange);">
+                <div class="small text-secondary" style="line-height: 1.6;">
+                    <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i><strong>Validation note:</strong>
+                    Rows containing missing feature columns will trigger a validation warning. Please ensure all 8 columns exist before uploading.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Guidelines / Instructions -->
+    <div class="col-lg-7">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-circle-question text-info"></i>Pipeline Inference Details</h3>
+            <div class="text-secondary small" style="line-height: 1.8;">
+                <p>When you click "Run Predictions", the backend executes the following operations:</p>
+                <ol>
+                    <li>Loads your CSV file in-memory using pandas.</li>
+                    <li>Validates the schema against model input specifications.</li>
+                    <li>Executes model inference using cached scikit-learn regressor parameters.</li>
+                    <li>Appends calculated properties:
+                        <ul>
+                            <li><strong>predicted_temp:</strong> Estimated Land Surface Temperature (°C).</li>
+                            <li><strong>heat_level:</strong> Categorized thermal intensity (Low / Medium / High).</li>
+                            <li><strong>is_hotspot:</strong> Binary flag identifying if the predicted temperature resides in the top 10% quantile.</li>
+                            <li><strong>risk_score:</strong> Dynamic indicator combining thermal stress and structural density on a scale from 1 (Safe) to 5 (Critical).</li>
+                        </ul>
+                    </li>
+                    <li>Generates a download link for the enriched output CSV.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Table (Dynamic) -->
+<div id="preview-panel" class="glass-panel p-4 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="card-title-custom m-0"><i class="fa-solid fa-table"></i>Predictions Preview (Top 50 Records)</h3>
+        <a id="download-results-btn" href="{{ url_for('main.download_file', file_type='user_predictions') }}" class="btn btn-orange-custom">
+            <i class="fa-solid fa-file-arrow-down me-2"></i>Download Predictions CSV
+        </a>
+    </div>
+    
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table id="preview-table" class="custom-table">
+            <thead>
+                <tr id="table-headers">
+                    <!-- Dynamic Headers -->
+                </tr>
+            </thead>
+            <tbody id="table-rows">
+                <!-- Dynamic Rows -->
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+const fileSelectedName = document.getElementById('file-selected-name');
+const predictBtn = document.getElementById('predict-btn');
+
+// Drag and drop events
+dropzone.addEventListener('click', () => fileInput.click());
+
+dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--accent-blue)';
+});
+
+dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+});
+
+dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+    if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
+    }
+});
+
+fileInput.addEventListener('change', handleFileSelect);
+
+function handleFileSelect() {
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        fileSelectedName.innerText = `Selected File: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        fileSelectedName.classList.remove('d-none');
+        predictBtn.disabled = false;
+    } else {
+        fileSelectedName.classList.add('d-none');
+        predictBtn.disabled = true;
+    }
+}
+
+// Form Submit (AJAX)
+document.getElementById('upload-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const previewPanel = document.getElementById('preview-panel');
+    const tableHeaders = document.getElementById('table-headers');
+    const tableRows = document.getElementById('table-rows');
+    
+    predictBtn.disabled = true;
+    btnText.classList.add('d-none');
+    btnSpinner.classList.remove('d-none');
+    
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    
+    fetch('/predict/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        predictBtn.disabled = false;
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        
+        if (data.success) {
+            // Render Headers
+            tableHeaders.innerHTML = '';
+            data.columns.forEach(col => {
+                const th = document.createElement('th');
+                th.innerText = col;
+                tableHeaders.appendChild(th);
+            });
+            
+            // Render Rows
+            tableRows.innerHTML = '';
+            data.preview.forEach(row => {
+                const tr = document.createElement('tr');
+                data.columns.forEach(col => {
+                    const td = document.createElement('td');
+                    let val = row[col];
+                    // Format numbers
+                    if (typeof val === 'number') {
+                        if (col.includes('temp') || col.includes('distance')) {
+                            val = val.toFixed(2);
+                        } else if (col.includes('NDVI') || col.includes('ratio') || col.includes('density') || col.includes('score')) {
+                            val = val.toFixed(4);
+                        }
+                    }
+                    // Highlight risk score or hotspot
+                    if (col === 'heat_level' && val === 'High') {
+                        td.innerHTML = `<span class="badge bg-danger">${val}</span>`;
+                    } else if (col === 'is_hotspot' && val === 1) {
+                        td.innerHTML = `<span class="badge bg-warning text-dark">YES</span>`;
+                    } else if (col === 'risk_score' && row['risk_score'] >= 4.0) {
+                        td.innerHTML = `<span class="badge bg-danger">${val}</span>`;
+                    } else {
+                        td.innerText = val !== null ? val : 'N/A';
+                    }
+                    tr.appendChild(td);
+                });
+                tableRows.appendChild(tr);
+            });
+            
+            // Show preview panel
+            previewPanel.classList.remove('d-none');
+            previewPanel.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Prediction failed: ' + data.message);
+        }
+    })
+    .catch(err => {
+        predictBtn.disabled = false;
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        alert('Upload failed: ' + err.message);
+    });
+});
+</script>
+{% endblock %}

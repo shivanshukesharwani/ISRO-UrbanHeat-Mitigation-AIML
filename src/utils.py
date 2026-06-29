@@ -25,7 +25,7 @@ from typing import Any, Generator
 
 import pandas as pd
 
-from src.config import LOG_DIR, LOG_FILE, OUTPUT_DIR, MODEL_DIR, MAP_DIR, REPORT_DIR
+from src.config import LOG_DIR, LOG_FILE, OUTPUT_DIR, MODEL_DIR, MAP_DIR, REPORT_DIR, EXPLAINABILITY_DIR
 
 # ── ANSI colour codes (Windows-safe via colorama fallback) ─────────────────────
 try:
@@ -113,7 +113,7 @@ def ensure_dirs() -> None:
     - ``outputs/reports/``
     - ``logs/``
     """
-    for directory in (OUTPUT_DIR, MODEL_DIR, MAP_DIR, REPORT_DIR, LOG_DIR):
+    for directory in (OUTPUT_DIR, MODEL_DIR, MAP_DIR, REPORT_DIR, LOG_DIR, EXPLAINABILITY_DIR):
         directory.mkdir(parents=True, exist_ok=True)
 
 

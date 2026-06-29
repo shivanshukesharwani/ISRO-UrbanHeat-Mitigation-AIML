@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from typing import Any
 
 # ── Bootstrap: ensure src is importable from project root ─────────────────────
 from pathlib import Path
@@ -41,7 +42,12 @@ from src.config import (
     MODEL_COMPARISON_FILE,
     MODEL_FILE,
     PREDICTIONS_FILE,
+    SPATIAL_CV_RESULTS_FILE,
+    SPATIAL_CV_SUMMARY_FILE,
+    SPATIAL_CV_REPORT_FILE,
     TARGET_COLUMN,
+    SHAP_REPORT_FILE,
+    SHAP_CONTRIBUTIONS_FILE,
 )
 
 # ── Logger (initialised before any import that logs) ──────────────────────────
@@ -240,7 +246,7 @@ def run_map(heat_gdf=None, result_gdf=None) -> None:
 
 
 def run_all() -> None:
-    """Run the complete end-to-end pipeline: train → predict → map."""
+    """Run the complete end-to-end pipeline: train → benchmark → spatial CV → predict → map."""
     start = time.perf_counter()
 
     logger.info("=" * 60)
@@ -250,22 +256,35 @@ def run_all() -> None:
     # ── Phase 1: Training ───────────────────────────────────────────────
     train_result = run_train(args=argparse.Namespace())
 
-    # ── Phase 1.5: Model Benchmarking ─────────────────────────────────
+    # ── Phase 2: Model Benchmarking ──────────────────────────────────────
     updated_report = run_benchmark_pipeline(
         heat_gdf=train_result["heat_gdf"],
         train_eval_report=train_result["eval_report"],
     )
     train_result["eval_report"] = updated_report
 
-    # ── Phase 2: Prediction (use best model from benchmark) ──────────────
+    # ── Phase 3: Spatial Cross Validation ────────────────────────────────
     from src.train_model import load_model as _load_model
     best_model = _load_model(BEST_MODEL_FILE)
+    spatial_summary = run_spatial_cv_pipeline(
+        heat_gdf=train_result["heat_gdf"],
+        best_model=best_model,
+        random_split_metrics=train_result["eval_report"].get("metrics"),
+    )
+
+    # ── Phase 3.5: Explainable AI (SHAP) ─────────────────────────────────
+    run_explainability_pipeline(
+        heat_gdf=train_result["heat_gdf"],
+        best_model=best_model,
+    )
+
+    # ── Phase 4: Prediction (reuse already-loaded best model) ────────────
     pred_result = run_predict(
         model=best_model,
         heat_gdf=train_result["heat_gdf"],
     )
 
-    # ── Phase 3: Maps ──────────────────────────────────────────────
+    # ── Phase 5: Maps ─────────────────────────────────────────────────────
     run_map(
         heat_gdf=train_result["heat_gdf"],
         result_gdf=pred_result["result_gdf"],
@@ -274,26 +293,33 @@ def run_all() -> None:
     elapsed = time.perf_counter() - start
 
     # ── Final summary ─────────────────────────────────────────────
-    report = train_result["eval_report"]
+    report  = train_result["eval_report"]
     metrics = report.get("metrics", {})
 
     logger.info("")
     logger.info("=" * 60)
     logger.info("  ✅ Project Completed Successfully")
     logger.info("=" * 60)
-    logger.info("  R²   = %.4f", metrics.get("r2", 0))
-    logger.info("  MAE  = %.4f °C", metrics.get("mae", 0))
-    logger.info("  RMSE = %.4f °C", metrics.get("rmse", 0))
+    logger.info("  Random-split R²   = %.4f", metrics.get("r2", 0))
+    logger.info("  Random-split MAE  = %.4f °C", metrics.get("mae", 0))
+    logger.info("  Random-split RMSE = %.4f °C", metrics.get("rmse", 0))
+    logger.info("  Spatial CV Mean R² = %.4f  (+/- %.4f)",
+                spatial_summary.get("mean_r2", 0),
+                spatial_summary.get("std_r2", 0))
     logger.info("  Total runtime: %.1f s", elapsed)
     logger.info("")
     logger.info("  Outputs written to:")
-    logger.info("    Model   → %s", MODEL_FILE)
-    logger.info("    Heat map → %s", HEAT_MAP_FILE)
-    logger.info("    Cooling  → %s", COOLING_MAP_FILE)
-    logger.info("    Report   → %s", EVAL_REPORT_FILE)
-    logger.info("    Predictions → %s", PREDICTIONS_FILE)
-    logger.info("    Best model  → %s", BEST_MODEL_FILE)
-    logger.info("    Comparison  → %s", MODEL_COMPARISON_FILE)
+    logger.info("    Model        → %s", MODEL_FILE)
+    logger.info("    Heat map     → %s", HEAT_MAP_FILE)
+    logger.info("    Cooling      → %s", COOLING_MAP_FILE)
+    logger.info("    Report       → %s", EVAL_REPORT_FILE)
+    logger.info("    Predictions  → %s", PREDICTIONS_FILE)
+    logger.info("    Best model   → %s", BEST_MODEL_FILE)
+    logger.info("    Comparison   → %s", MODEL_COMPARISON_FILE)
+    logger.info("    Spatial CV   → %s", SPATIAL_CV_RESULTS_FILE)
+    logger.info("    Spatial rpt  → %s", SPATIAL_CV_REPORT_FILE)
+    logger.info("    SHAP report  → %s", SHAP_REPORT_FILE)
+    logger.info("    SHAP CSV     → %s", SHAP_CONTRIBUTIONS_FILE)
     logger.info("=" * 60)
 
 def run_benchmark_pipeline(
@@ -353,6 +379,134 @@ def run_benchmark_pipeline(
     logger.info("=" * 60)
 
     return updated_report
+
+
+def run_spatial_cv_pipeline(
+    heat_gdf: Any,
+    best_model: Any,
+    random_split_metrics: dict | None = None,
+) -> dict:
+    """
+    Run the spatial cross-validation pipeline.
+
+    Executes GroupKFold spatial CV using the winning benchmark model,
+    saves ``spatial_cv_results.csv``, ``spatial_cv_summary.json``, and
+    ``SPATIAL_CV_REPORT.md``.
+
+    Args:
+        heat_gdf:              Engineered GeoDataFrame from ``run_train``.
+        best_model:            Best fitted estimator from the benchmark.
+        random_split_metrics:  Metrics from the random-split evaluation for
+                               leakage comparison (optional).
+
+    Returns:
+        Spatial CV summary dict (mean_r2, std_r2, mean_mae, mean_rmse, ...).
+    """
+    from src.spatial_validation import (
+        spatial_cross_validate,
+        save_spatial_results,
+        generate_spatial_validation_report,
+    )
+
+    logger.info("=" * 60)
+    logger.info("  ISRO Urban Heat Mitigation – SPATIAL CROSS VALIDATION")
+    logger.info("=" * 60)
+
+    with timer("Spatial cross-validation (GroupKFold)", logger):
+        fold_results, summary = spatial_cross_validate(
+            best_model=best_model,
+            heat_gdf=heat_gdf,
+        )
+
+    save_spatial_results(fold_results, summary,
+                         results_path=SPATIAL_CV_RESULTS_FILE,
+                         summary_path=SPATIAL_CV_SUMMARY_FILE)
+
+    generate_spatial_validation_report(
+        fold_results=fold_results,
+        summary=summary,
+        random_split_metrics=random_split_metrics,
+        report_path=SPATIAL_CV_REPORT_FILE,
+    )
+
+    logger.info("")
+    logger.info("=" * 60)
+    logger.info("  ✅ Spatial CV complete")
+    logger.info("=" * 60)
+    logger.info("  Mean R2   : %.4f  (+/- %.4f)", summary["mean_r2"],  summary["std_r2"])
+    logger.info("  Mean MAE  : %.4f C  (+/- %.4f)", summary["mean_mae"],  summary["std_mae"])
+    logger.info("  Mean RMSE : %.4f C  (+/- %.4f)", summary["mean_rmse"], summary["std_rmse"])
+    logger.info("  Results CSV  → %s", SPATIAL_CV_RESULTS_FILE)
+    logger.info("  Summary JSON → %s", SPATIAL_CV_SUMMARY_FILE)
+    logger.info("  Report MD    → %s", SPATIAL_CV_REPORT_FILE)
+    logger.info("=" * 60)
+
+    return summary
+
+
+def run_explainability_pipeline(
+    heat_gdf: Any,
+    best_model: Any,
+) -> None:
+    """
+    Run the SHAP Explainable AI pipeline.
+
+    Computes SHAP values, generates summary, bar, dependence, and waterfall plots,
+    exports feature contributions to CSV, and generates SHAP_REPORT.md.
+
+    Args:
+        heat_gdf:   Engineered GeoDataFrame.
+        best_model: Trained estimator (from the benchmark/best model file).
+    """
+    from src.explainability import (
+        compute_shap_values,
+        generate_summary_plot,
+        generate_bar_plot,
+        generate_dependence_plots,
+        generate_waterfall_plot,
+        export_feature_contributions,
+        generate_shap_report,
+    )
+    from src.config import (
+        SHAP_SUMMARY_PLOT,
+        SHAP_BAR_PLOT,
+        EXPLAINABILITY_DIR,
+        SHAP_WATERFALL_PLOT,
+        SHAP_CONTRIBUTIONS_FILE,
+        SHAP_REPORT_FILE,
+    )
+
+    logger.info("")
+    logger.info("[INFO] ===========================================")
+    logger.info("Explainable AI (SHAP)")
+    logger.info("===========================================")
+
+    logger.info("Loading best model...")
+    # best_model is already loaded in calling environment, so we proceed directly
+    
+    # Compute SHAP values
+    X = heat_gdf[FEATURE_COLUMNS]
+    _, shap_values = compute_shap_values(best_model, X)
+
+    # Generate Summary Plot
+    generate_summary_plot(shap_values, X, SHAP_SUMMARY_PLOT)
+
+    # Generate Bar Plot
+    generate_bar_plot(shap_values, X, SHAP_BAR_PLOT)
+
+    # Generate Dependence Plot
+    generate_dependence_plots(shap_values, X, EXPLAINABILITY_DIR)
+
+    # Generate Waterfall Plot
+    generate_waterfall_plot(shap_values, X, SHAP_WATERFALL_PLOT)
+
+    # Saving CSV
+    export_feature_contributions(shap_values, X, SHAP_CONTRIBUTIONS_FILE)
+
+    # Generating SHAP Report
+    generate_shap_report(shap_values, X, SHAP_REPORT_FILE)
+
+    logger.info("Explainability Complete.")
 
 
 def run_experiment() -> None:
@@ -496,6 +650,25 @@ def _build_parser() -> argparse.ArgumentParser:
             "Requires --train to have been run first (or run --all which includes benchmarking)."
         ),
     )
+    parser.add_argument(
+        "--spatial-cv",
+        action="store_true",
+        dest="spatial_cv",
+        help=(
+            "Run spatial cross-validation (GroupKFold) on the best model. "
+            "Requires --train and --benchmark to have been run first "
+            "(or run --all which includes spatial CV)."
+        ),
+    )
+    parser.add_argument(
+        "--explain",
+        action="store_true",
+        dest="explain",
+        help=(
+            "Run SHAP explainability on the best model. "
+            "Requires model benchmarking to have been run first."
+        ),
+    )
     return parser
 
 
@@ -507,7 +680,7 @@ def main() -> None:
 
     # Default to --all if no flag given
     if not any([args.train, args.predict, args.map, args.all,
-                args.experiment, args.benchmark]):
+                args.experiment, args.benchmark, args.spatial_cv, args.explain]):
         logger.info("No flag specified – running full pipeline (--all).")
         args.all = True
 
@@ -528,6 +701,35 @@ def main() -> None:
         if EVAL_REPORT_FILE.exists():
             report = json.loads(EVAL_REPORT_FILE.read_text(encoding="utf-8"))
         run_benchmark_pipeline(heat_gdf, report)
+        return
+
+    if args.spatial_cv:
+        # Standalone spatial CV: needs pre-engineered data + best model
+        from src.data_loader import load_dataset, load_building_data
+        from src.feature_engineering import engineer_all_features
+        from src.train_model import load_model as _lm
+        import json
+        df = load_dataset()
+        bldgs = load_building_data()
+        heat_gdf = engineer_all_features(df, bldgs)
+        best_model = _lm(BEST_MODEL_FILE)
+        rs_metrics = None
+        if EVAL_REPORT_FILE.exists():
+            rpt = json.loads(EVAL_REPORT_FILE.read_text(encoding="utf-8"))
+            rs_metrics = rpt.get("metrics")
+        run_spatial_cv_pipeline(heat_gdf, best_model, random_split_metrics=rs_metrics)
+        return
+
+    if args.explain:
+        # Standalone explainability: needs pre-engineered data + best model
+        from src.data_loader import load_dataset, load_building_data
+        from src.feature_engineering import engineer_all_features
+        from src.train_model import load_model as _lm
+        df = load_dataset()
+        bldgs = load_building_data()
+        heat_gdf = engineer_all_features(df, bldgs)
+        best_model = _lm(BEST_MODEL_FILE)
+        run_explainability_pipeline(heat_gdf, best_model)
         return
 
     if args.all:

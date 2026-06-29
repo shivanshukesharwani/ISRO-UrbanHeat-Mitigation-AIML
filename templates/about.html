@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}About the Project{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fa-solid fa-circle-info text-info me-2"></i>About the Project & Methodology</h1>
+    <p class="page-subtitle font-monospace">Technical background, scientific parameters, and GIS references</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Main Context -->
+    <div class="col-lg-8">
+        <div class="glass-panel p-4 h-100">
+            <h3 class="card-title-custom"><i class="fa-solid fa-graduation-cap"></i>Scientific Overview</h3>
+            <div class="text-secondary" style="line-height: 1.8; font-size: 0.95rem;">
+                <p>
+                    Rapid urbanisation in Indian cities like Lucknow leads to significant landscape modifications. Natural soil and vegetation covers are replaced by asphalt, concrete, and buildings. This creates the <strong>Urban Heat Island (UHI)</strong> effect, where built-up metropolitan environments experience significantly higher temperatures compared to their rural counterparts.
+                </p>
+                <p>
+                    This platform leverages the **ISRO National Land Surface Temperature (LST)** monitoring guidelines. Using remote-sensing thermal sensors, we analyze spatial grids across the Lucknow municipal area. The machine learning pipeline maps non-linear correlations between environmental buffers and surface heat.
+                </p>
+                <p>
+                    By extracting building shapes and densities (from high-resolution GIS shapefiles) and green cover signatures (from optical bands), our model acts as a surrogate simulation environment. Programmers and urban planners can evaluate mitigation outcomes (e.g., adding urban forests or cool roof structures) instantly.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Model Summary -->
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="card-title-custom"><i class="fa-solid fa-microchip"></i>Surrogate ML Regressor</h3>
+                <p class="text-secondary small" style="line-height: 1.6;">
+                    The core engine uses a fitted **RandomForestRegressor** containing 200 estimators.
+                </p>
+                <hr style="border-color: rgba(255,255,255,0.05);">
+                <ul class="list-unstyled text-secondary small" style="line-height: 2;">
+                    <li><i class="fa-solid fa-check text-success me-2"></i><strong>Input Features:</strong> 8 numeric indicators</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i><strong>Output Target:</strong> Land Surface Temp (°C)</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i><strong>Spatial CV:</strong> GroupKFold (Grid size: 1km)</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i><strong>XAI Framework:</strong> SHAP (SHapley Additive exPlanations)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-panel p-4 mb-4">
+    <h3 class="card-title-custom"><i class="fa-solid fa-circle-nodes"></i>Feature Parameters Vocabulary</h3>
+    <div class="table-responsive">
+        <table class="custom-table m-0">
+            <thead>
+                <tr>
+                    <th>Parameter Name</th>
+                    <th>Code Identifier</th>
+                    <th>Unit / Type</th>
+                    <th>Scientific Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Normalized Difference Vegetation Index</strong></td>
+                    <td class="font-monospace text-info">NDVI</td>
+                    <td>Range [-1, 1]</td>
+                    <td>Quantifies vegetation greenness. Values near 0 indicate built-up/soil, values > 0.2 indicate green vegetation.</td>
+                </tr>
+                <tr>
+                    <td><strong>Building Count</strong></td>
+                    <td class="font-monospace text-info">building_count</td>
+                    <td>Integer</td>
+                    <td>Total number of buildings within a 500-meter spatial buffer radius.</td>
+                </tr>
+                <tr>
+                    <td><strong>Building Density</strong></td>
+                    <td class="font-monospace text-info">building_density</td>
+                    <td>Float (buildings/m²)</td>
+                    <td>Density of structures within the spatial analysis window.</td>
+                </tr>
+                <tr>
+                    <td><strong>Total Building Area</strong></td>
+                    <td class="font-monospace text-info">total_building_area</td>
+                    <td>Square meters (m²)</td>
+                    <td>Sum of structural footprint areas in the spatial buffer.</td>
+                </tr>
+                <tr>
+                    <td><strong>Nearest Building Distance</strong></td>
+                    <td class="font-monospace text-info">nearest_building_distance</td>
+                    <td>Meters (m)</td>
+                    <td>Geodesic distance to the nearest building footprint edge. High distance indicates rural/fallow lands.</td>
+                </tr>
+                <tr>
+                    <td><strong>Building Area Ratio</strong></td>
+                    <td class="font-monospace text-info">building_area_ratio</td>
+                    <td>Ratio [0, 1]</td>
+                    <td>Proportion of land covered by building footprints (represents impervious surface ratio).</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

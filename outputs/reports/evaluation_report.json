@@ -73,45 +73,5 @@
             "feature": "building_density",
             "importance": 0.00868733911616502
         }
-    ],
-    "best_model": "RandomForest",
-    "best_r2": 0.375779,
-    "comparison_results": [
-        {
-            "model": "RandomForest",
-            "r2": 0.375779,
-            "mae": 0.998802,
-            "rmse": 1.299854,
-            "train_time_s": 19.05,
-            "predict_time_s": 0.0761,
-            "tuned": true
-        },
-        {
-            "model": "XGBoost",
-            "r2": 0.374356,
-            "mae": 0.996228,
-            "rmse": 1.301334,
-            "train_time_s": 5.09,
-            "predict_time_s": 0.0048,
-            "tuned": true
-        },
-        {
-            "model": "GradientBoosting",
-            "r2": 0.344979,
-            "mae": 1.01798,
-            "rmse": 1.331536,
-            "train_time_s": 4.16,
-            "predict_time_s": 0.0095,
-            "tuned": false
-        },
-        {
-            "model": "ExtraTrees",
-            "r2": 0.313495,
-            "mae": 1.049474,
-            "rmse": 1.363161,
-            "train_time_s": 0.5,
-            "predict_time_s": 0.131,
-            "tuned": false
-        }
     ]
 }
